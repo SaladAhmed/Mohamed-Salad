@@ -130,6 +130,13 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
 #edit-panel label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
 #edit-panel .ebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 #edit-panel .ebtns .btn{padding:10px 16px;font-size:.85rem;color:var(--text)}
+#edit-fab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),#6a5cff);color:#fff;font-size:1.5rem;cursor:pointer;z-index:190;box-shadow:0 12px 30px -8px rgba(79,140,255,.8);display:none}
+#edit-fab.show{display:block}
+#edit-panel{width:min(440px,calc(100vw - 32px))!important}
+#edit-panel h4{font-family:Sora;font-size:.95rem;margin:20px 0 4px;color:var(--accent2)}
+#edit-panel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#edit-panel textarea{min-height:90px}
+#e-photo-prev{width:72px;height:72px;border-radius:14px;object-fit:cover;border:1px solid var(--line);margin-top:6px}
 #edit-msg{margin-top:12px;font-size:.82rem;color:var(--accent2)}
 @media(max-width:960px){
   .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:20px 22px;gap:16px;border-bottom:1px solid var(--line)}
@@ -258,11 +265,11 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
     <div class="rv">
       <p class="kicker" data-so="Anigu yaa ahay" data-en="Who I am">Anigu yaa ahay</p>
       <h2 class="title" data-so="Ganacsade iyo horumariye" data-en="Business owner &amp; developer">Ganacsade iyo horumariye</h2>
-      <p style="color:var(--muted)" data-so="Waxaan ahay Mohamed Salaad, milkiilaha Mohamed Salad Transport ee Arendal, Norway. Maalintii waxaan maamulaa ganacsi gaadiid, habeenkiina waxaan dhisaa software — app xisaabeed, websites iyo bots trading. Wax kasta oo aan dhiso waxay ka dhashaan baahi dhab ah oo aan ganacsigayga ku arkay." data-en="I'm Mohamed Salaad, owner of Mohamed Salad Transport in Arendal, Norway. By day I run a transport business; by night I build software — accounting apps, websites and trading bots. Everything I build comes from a real need I hit in my own business.">Waxaan ahay Mohamed Salaad, milkiilaha Mohamed Salad Transport ee Arendal, Norway. Maalintii waxaan maamulaa ganacsi gaadiid, habeenkiina waxaan dhisaa software — app xisaabeed, websites iyo bots trading. Wax kasta oo aan dhiso waxay ka dhashaan baahi dhab ah oo aan ganacsigayga ku arkay.</p>
+      <p id="about-text" style="color:var(--muted)" data-so="Waxaan ahay Mohamed Salaad, milkiilaha Mohamed Salad Transport ee Arendal, Norway. Maalintii waxaan maamulaa ganacsi gaadiid, habeenkiina waxaan dhisaa software — app xisaabeed, websites iyo bots trading. Wax kasta oo aan dhiso waxay ka dhashaan baahi dhab ah oo aan ganacsigayga ku arkay." data-en="I'm Mohamed Salaad, owner of Mohamed Salad Transport in Arendal, Norway. By day I run a transport business; by night I build software — accounting apps, websites and trading bots. Everything I build comes from a real need I hit in my own business.">Waxaan ahay Mohamed Salaad, milkiilaha Mohamed Salad Transport ee Arendal, Norway. Maalintii waxaan maamulaa ganacsi gaadiid, habeenkiina waxaan dhisaa software — app xisaabeed, websites iyo bots trading. Wax kasta oo aan dhiso waxay ka dhashaan baahi dhab ah oo aan ganacsigayga ku arkay.</p>
       <div class="stats">
-        <div class="stat"><b>5+</b><small data-so="Mashaariic" data-en="Projects">Mashaariic</small></div>
-        <div class="stat"><b>3</b><small data-so="Luqadood" data-en="Languages">Luqadood</small></div>
-        <div class="stat"><b>1</b><small data-so="Shirkad" data-en="Company">Shirkad</small></div>
+        <div class="stat" id="stat1"><b>5+</b><small data-so="Mashaariic" data-en="Projects">Mashaariic</small></div>
+        <div class="stat" id="stat2"><b>3</b><small data-so="Luqadood" data-en="Languages">Luqadood</small></div>
+        <div class="stat" id="stat3"><b>1</b><small data-so="Shirkad" data-en="Company">Shirkad</small></div>
       </div>
       <a href="#contact" class="btn btn-p" data-so="Aan wada hadalno →" data-en="Let's talk →">Aan wada hadalno →</a>
     </div>
@@ -353,29 +360,46 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
 </footer>
 
 
-<!-- EDIT PANEL: fur adigoo URL-ka ku daraya #edit  (tusaale: .../index.html#edit) -->
+<!-- EDIT: qalinka wuxuu soo baxaa kaliya marka aad furto .../index.html#edit (booqdayaashu ma arkaan) -->
+<button id="edit-fab" type="button" aria-label="Edit">✏️</button>
 <div id="edit-panel" role="dialog" aria-label="Edit">
-  <h3>✏️ Wax ka beddel xiriirka</h3>
-  <p>Buuxi meelaha, riix "Eeg" si aad u aragto, kadibna "Soo deji index.html" oo GitHub ku beddel faylka hore. Booqdayaashu waxay arkayaan kaliya faylka GitHub saaran.</p>
-  <label for="e-whatsapp">WhatsApp (dal-kood, + la'aan) — tusaale 4795870370</label><input id="e-whatsapp">
+  <h3>✏️ Wax ku dar / beddel</h3>
+  <p>Buuxi waxa kaa dhiman → <b>Eeg</b> → <b>Kaydi index.html</b>. Faylka cusub GitHub ku beddel. Booqdayaashu qalinkan ma arkaan.</p>
+  <h4>📷 Sawir</h4>
+  <input id="e-photo" type="file" accept="image/*"><img id="e-photo-prev" alt="">
+  <h4>📞 Xiriir</h4>
+  <label for="e-whatsapp">WhatsApp (tusaale 4795870370)</label><input id="e-whatsapp" inputmode="tel">
   <label for="e-email">Email</label><input id="e-email" type="email">
-  <label for="e-facebook">Facebook link</label><input id="e-facebook" placeholder="https://facebook.com/...">
-  <label for="e-tiktok">TikTok link</label><input id="e-tiktok" placeholder="https://tiktok.com/@...">
+  <label for="e-facebook">Facebook link</label><input id="e-facebook" placeholder="facebook.com/...">
+  <label for="e-tiktok">TikTok link</label><input id="e-tiktok" placeholder="tiktok.com/@...">
   <label for="e-github">GitHub link</label><input id="e-github">
+  <h4>📊 Tirooyinka</h4>
+  <div class="two"><div><label for="e-s1n">Tiro 1</label><input id="e-s1n"></div><div><label for="e-s1so">Magac (SO)</label><input id="e-s1so"></div></div>
+  <label for="e-s1en">Magac (EN)</label><input id="e-s1en">
+  <div class="two"><div><label for="e-s2n">Tiro 2</label><input id="e-s2n"></div><div><label for="e-s2so">Magac (SO)</label><input id="e-s2so"></div></div>
+  <label for="e-s2en">Magac (EN)</label><input id="e-s2en">
+  <div class="two"><div><label for="e-s3n">Tiro 3</label><input id="e-s3n"></div><div><label for="e-s3so">Magac (SO)</label><input id="e-s3so"></div></div>
+  <label for="e-s3en">Magac (EN)</label><input id="e-s3en">
+  <h4>👤 Qoraalka "Anigu"</h4>
+  <label for="e-aboutso">Af-Soomaali</label><textarea id="e-aboutso"></textarea>
+  <label for="e-abouten">English</label><textarea id="e-abouten"></textarea>
   <div class="ebtns">
     <button class="btn btn-o" type="button" id="e-preview">Eeg</button>
-    <button class="btn btn-p" type="button" id="e-save">Soo deji index.html</button>
-    <button class="btn btn-o" type="button" id="e-copy">Koobi config</button>
-    <button class="btn btn-o" type="button" id="e-close">✕</button>
+    <button class="btn btn-p" type="button" id="e-save">💾 Kaydi index.html</button>
+    <button class="btn btn-o" type="button" id="e-close">Xir</button>
   </div>
   <div id="edit-msg"></div>
+  <p style="margin-top:14px"><a href="#" id="e-hide" style="color:var(--muted);text-decoration:underline">Qari qalinka browser-kan</a></p>
 </div>
 <script>
 /* ============================================================
    XOGTAADA — halkan ka beddel (ama fur bogga adigoo ku daraya #edit)
    Haddii meel madhan tahay "", badhankaas si toos ah ayuu u qarsoomayaa.
    ============================================================ */
-const CONFIG = /*CONFIG*/{"whatsapp":"4795870370","email":"","facebook":"","tiktok":"","github":"https://github.com/SaladAhmed"}/*ENDCONFIG*/;
+const CONFIG = /*CONFIG*/{"whatsapp":"4795870370","email":"","facebook":"","tiktok":"","github":"https://github.com/SaladAhmed","stats":[["5+","Mashaariic","Projects"],["3","Luqadood","Languages"],["1","Shirkad","Company"]],"about_so":"","about_en":""}/*ENDCONFIG*/;
+const ORIGINAL="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+const ORIG_IMG=document.querySelector(".photo img").getAttribute("src");
+let NEW_IMG="";
 let WA = CONFIG.whatsapp;
 let lang = "so";
 const roles = {
@@ -421,7 +445,7 @@ document.getElementById("wa-form").onsubmit=e=>{
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(txt),"_blank");
 };
 
-// ---------- apply CONFIG to links ----------
+// ---------- apply CONFIG ----------
 const KEYS=["whatsapp","email","facebook","tiktok","github"];
 function hrefFor(k,v){
   if(!v) return "";
@@ -442,28 +466,63 @@ function applyConfig(){
     });
     document.querySelectorAll('[data-show="'+k+'"]').forEach(s=>s.textContent=v?showFor(k,v):"");
   });
+  (CONFIG.stats||[]).forEach((s,i)=>{
+    const el=document.getElementById("stat"+(i+1)); if(!el) return;
+    el.style.display=s[0]?"":"none";
+    el.querySelector("b").textContent=s[0];
+    const sm=el.querySelector("small");sm.dataset.so=s[1];sm.dataset.en=s[2];sm.textContent=lang==="en"?s[2]:s[1];
+  });
+  const ab=document.getElementById("about-text");
+  if(CONFIG.about_so)ab.dataset.so=CONFIG.about_so;
+  if(CONFIG.about_en)ab.dataset.en=CONFIG.about_en;
+  ab.textContent=ab.dataset[lang];
+  if(NEW_IMG)document.querySelectorAll(".photo img,.about-img img").forEach(i=>i.src=NEW_IMG);
 }
 applyConfig();
-// ---------- edit panel (#edit) ----------
-const ep=document.getElementById("edit-panel"),emsg=document.getElementById("edit-msg");
-function openEdit(){KEYS.forEach(k=>document.getElementById("e-"+k).value=CONFIG[k]||"");ep.classList.add("open")}
-function readEdit(){KEYS.forEach(k=>CONFIG[k]=document.getElementById("e-"+k).value.trim())}
+// ---------- edit (pencil) ----------
+const ep=document.getElementById("edit-panel"),emsg=document.getElementById("edit-msg"),fab=document.getElementById("edit-fab");
+const $=id=>document.getElementById(id);
+function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function getStore(k){try{return localStorage.getItem(k)}catch(e){return null}}
+if(location.hash==="#edit")store("salaad-edit","1");
+if(getStore("salaad-edit")==="1")fab.classList.add("show");
+function openEdit(){
+  KEYS.forEach(k=>$("e-"+k).value=CONFIG[k]||"");
+  [1,2,3].forEach(i=>{const s=(CONFIG.stats||[])[i-1]||["","",""];$("e-s"+i+"n").value=s[0];$("e-s"+i+"so").value=s[1];$("e-s"+i+"en").value=s[2]});
+  const ab=$("about-text");$("e-aboutso").value=ab.dataset.so;$("e-abouten").value=ab.dataset.en;
+  $("e-photo-prev").src=NEW_IMG||ORIG_IMG;
+  ep.classList.add("open");fab.classList.remove("show");
+}
+function readEdit(){
+  KEYS.forEach(k=>CONFIG[k]=$("e-"+k).value.trim());
+  CONFIG.stats=[1,2,3].map(i=>[$("e-s"+i+"n").value.trim(),$("e-s"+i+"so").value.trim(),$("e-s"+i+"en").value.trim()]);
+  CONFIG.about_so=$("e-aboutso").value.trim();CONFIG.about_en=$("e-abouten").value.trim();
+}
 if(location.hash==="#edit")openEdit();
-addEventListener("hashchange",()=>{if(location.hash==="#edit")openEdit()});
-document.getElementById("e-close").onclick=()=>{ep.classList.remove("open");history.replaceState(null,"",location.pathname)};
-document.getElementById("e-preview").onclick=()=>{readEdit();applyConfig();emsg.textContent="✓ Waa la beddelay (kaliya browser-kan). Riix 'Soo deji' si aad u kaydiso."};
-document.getElementById("e-copy").onclick=async()=>{
-  readEdit();const t="const CONFIG = /*CONFIG*/"+JSON.stringify(CONFIG)+"/*ENDCONFIG*/;";
-  try{await navigator.clipboard.writeText(t);emsg.textContent="✓ La koobiyey — ku beddel sadarka CONFIG ee faylka."}catch(e){emsg.textContent=t}
+addEventListener("hashchange",()=>{if(location.hash==="#edit"){store("salaad-edit","1");openEdit()}});
+fab.onclick=openEdit;
+$("e-close").onclick=()=>{ep.classList.remove("open");if(getStore("salaad-edit")==="1")fab.classList.add("show");history.replaceState(null,"",location.pathname)};
+$("e-hide").onclick=e=>{e.preventDefault();store("salaad-edit",null);ep.classList.remove("open");fab.classList.remove("show");history.replaceState(null,"",location.pathname)};
+$("e-photo").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{
+    const im=new Image();im.onload=()=>{
+      const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      NEW_IMG=c.toDataURL("image/jpeg",.82);$("e-photo-prev").src=NEW_IMG;applyConfig();
+      emsg.textContent="✓ Sawirka waa la beddelay. Riix 'Kaydi' si uu u kaydsamo.";
+    };im.src=r.result;
+  };r.readAsDataURL(f);
 };
-document.getElementById("e-save").onclick=async()=>{
+$("e-preview").onclick=()=>{readEdit();applyConfig();emsg.textContent="✓ Waa la beddelay (kaliya browser-kan). Riix 'Kaydi index.html'."};
+$("e-save").onclick=()=>{
   readEdit();applyConfig();
+  let out=ORIGINAL.replace(/\/\*CONFIG\*\/[\s\S]*?\/\*ENDCONFIG\*\//,()=>"/*CONFIG*/"+JSON.stringify(CONFIG)+"/*ENDCONFIG*/");
+  if(NEW_IMG)out=out.split(ORIG_IMG).join(NEW_IMG);
   try{
-    const src=await (await fetch(location.href.split("#")[0],{cache:"no-store"})).text();
-    const out=src.replace(/\/\*CONFIG\*\/[\s\S]*?\/\*ENDCONFIG\*\//,"/*CONFIG*/"+JSON.stringify(CONFIG)+"/*ENDCONFIG*/");
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();a.remove();
-    emsg.textContent="✓ index.html waa la soo dejiyey. GitHub ku beddel faylka hore.";
-  }catch(e){emsg.textContent="Soo dejintu halkan kama shaqaynayso. Isticmaal 'Koobi config' oo gacanta ku beddel sadarka CONFIG."}
+    emsg.textContent="✓ index.html waa la kaydiyey (Downloads). GitHub ku beddel faylka hore.";
+  }catch(e){emsg.textContent="Kaydintu halkan kama shaqaynayso — faylka ka fur kombiyuutarkaaga."}
 };
 document.getElementById("yr").textContent=new Date().getFullYear();
 </script>
