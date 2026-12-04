@@ -123,21 +123,6 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
 /* en/so */
 [data-en]{}
 
-/* edit panel */
-#edit-panel{position:fixed;inset:auto 16px 16px auto;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--bg2);border:1px solid var(--accent);border-radius:20px;padding:22px;z-index:200;box-shadow:0 30px 80px rgba(0,0,0,.6);display:none}
-#edit-panel.open{display:block}
-#edit-panel h3{margin-bottom:4px}#edit-panel p{color:var(--muted);font-size:.82rem;margin-bottom:14px}
-#edit-panel label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
-#edit-panel .ebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-#edit-panel .ebtns .btn{padding:10px 16px;font-size:.85rem;color:var(--text)}
-#edit-fab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),#6a5cff);color:#fff;font-size:1.5rem;cursor:pointer;z-index:190;box-shadow:0 12px 30px -8px rgba(79,140,255,.8);display:none}
-#edit-fab.show{display:block}
-#edit-panel{width:min(440px,calc(100vw - 32px))!important}
-#edit-panel h4{font-family:Sora;font-size:.95rem;margin:20px 0 4px;color:var(--accent2)}
-#edit-panel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#edit-panel textarea{min-height:90px}
-#e-photo-prev{width:72px;height:72px;border-radius:14px;object-fit:cover;border:1px solid var(--line);margin-top:6px}
-#edit-msg{margin-top:12px;font-size:.82rem;color:var(--accent2)}
 @media(max-width:960px){
   .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:20px 22px;gap:16px;border-bottom:1px solid var(--line)}
   .menu.open{display:flex}
@@ -171,7 +156,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
     </nav>
     <div class="nav-right">
       <div class="lang"><button class="on" data-lang="so">SO</button><button data-lang="en">EN</button></div>
-      <a class="btn btn-wa" data-link="whatsapp" href="https://wa.me/4795870370" target="_blank" rel="noopener">💬 <span class="txt">WhatsApp</span></a>
+      <a class="btn btn-wa" data-link="whatsapp" href="https://wa.me/252615275441" target="_blank" rel="noopener">💬 <span class="txt">WhatsApp</span></a>
       <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
     </div>
   </div>
@@ -193,7 +178,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
         <a data-link="github" href="https://github.com/SaladAhmed" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></a>
         <a data-link="tiktok" href="#" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg></a>
         <a data-link="facebook" href="#" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6c0-.9.6-1 1-1h2.5V1.1L14 1C10.6 1 10 3.6 10 5.2V8H7.5v4H10v11h4V12h3l.5-4z"/></svg></a>
-        <a data-link="whatsapp" href="https://wa.me/4795870370" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3z"/></svg></a>
+        <a data-link="whatsapp" href="https://wa.me/252615275441" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3z"/></svg></a>
       </div>
     </div>
     <div class="photo rv">
@@ -328,7 +313,7 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
         <div class="clist">
           <a data-link="facebook" href="#" target="_blank" rel="noopener">📘<div><small>Facebook</small><span data-show="facebook"></span></div></a>
           <a data-link="tiktok" href="#" target="_blank" rel="noopener">🎵<div><small>TikTok</small><span data-show="tiktok"></span></div></a>
-          <a data-link="whatsapp" href="https://wa.me/4795870370" target="_blank" rel="noopener">💬<div><small>WhatsApp</small><span data-show="whatsapp">+47 958 70 370</span></div></a>
+          <a data-link="whatsapp" href="https://wa.me/252615275441" target="_blank" rel="noopener">💬<div><small>WhatsApp</small><span data-show="whatsapp">+252 61 527 5441</span></div></a>
           <a data-link="email" href="#">✉️<div><small>Email</small><span data-show="email"></span></div></a>
           <a data-link="github" href="https://github.com/SaladAhmed" target="_blank" rel="noopener">💻<div><small>GitHub</small>github.com/SaladAhmed</div></a>
         </div>
@@ -360,46 +345,12 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
 </footer>
 
 
-<!-- EDIT: qalinka wuxuu soo baxaa kaliya marka aad furto .../index.html#edit (booqdayaashu ma arkaan) -->
-<button id="edit-fab" type="button" aria-label="Edit">✏️</button>
-<div id="edit-panel" role="dialog" aria-label="Edit">
-  <h3>✏️ Wax ku dar / beddel</h3>
-  <p>Buuxi waxa kaa dhiman → <b>Eeg</b> → <b>Kaydi index.html</b>. Faylka cusub GitHub ku beddel. Booqdayaashu qalinkan ma arkaan.</p>
-  <h4>📷 Sawir</h4>
-  <input id="e-photo" type="file" accept="image/*"><img id="e-photo-prev" alt="">
-  <h4>📞 Xiriir</h4>
-  <label for="e-whatsapp">WhatsApp (tusaale 4795870370)</label><input id="e-whatsapp" inputmode="tel">
-  <label for="e-email">Email</label><input id="e-email" type="email">
-  <label for="e-facebook">Facebook link</label><input id="e-facebook" placeholder="facebook.com/...">
-  <label for="e-tiktok">TikTok link</label><input id="e-tiktok" placeholder="tiktok.com/@...">
-  <label for="e-github">GitHub link</label><input id="e-github">
-  <h4>📊 Tirooyinka</h4>
-  <div class="two"><div><label for="e-s1n">Tiro 1</label><input id="e-s1n"></div><div><label for="e-s1so">Magac (SO)</label><input id="e-s1so"></div></div>
-  <label for="e-s1en">Magac (EN)</label><input id="e-s1en">
-  <div class="two"><div><label for="e-s2n">Tiro 2</label><input id="e-s2n"></div><div><label for="e-s2so">Magac (SO)</label><input id="e-s2so"></div></div>
-  <label for="e-s2en">Magac (EN)</label><input id="e-s2en">
-  <div class="two"><div><label for="e-s3n">Tiro 3</label><input id="e-s3n"></div><div><label for="e-s3so">Magac (SO)</label><input id="e-s3so"></div></div>
-  <label for="e-s3en">Magac (EN)</label><input id="e-s3en">
-  <h4>👤 Qoraalka "Anigu"</h4>
-  <label for="e-aboutso">Af-Soomaali</label><textarea id="e-aboutso"></textarea>
-  <label for="e-abouten">English</label><textarea id="e-abouten"></textarea>
-  <div class="ebtns">
-    <button class="btn btn-o" type="button" id="e-preview">Eeg</button>
-    <button class="btn btn-p" type="button" id="e-save">💾 Kaydi index.html</button>
-    <button class="btn btn-o" type="button" id="e-close">Xir</button>
-  </div>
-  <div id="edit-msg"></div>
-  <p style="margin-top:14px"><a href="#" id="e-hide" style="color:var(--muted);text-decoration:underline">Qari qalinka browser-kan</a></p>
-</div>
 <script>
 /* ============================================================
-   XOGTAADA — halkan ka beddel (ama fur bogga adigoo ku daraya #edit)
+   XOGTAADA — halkan ka beddel
    Haddii meel madhan tahay "", badhankaas si toos ah ayuu u qarsoomayaa.
    ============================================================ */
-const CONFIG = /*CONFIG*/{"whatsapp":"4795870370","email":"","facebook":"","tiktok":"","github":"https://github.com/SaladAhmed","stats":[["5+","Mashaariic","Projects"],["3","Luqadood","Languages"],["1","Shirkad","Company"]],"about_so":"","about_en":""}/*ENDCONFIG*/;
-const ORIGINAL="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
-const ORIG_IMG=document.querySelector(".photo img").getAttribute("src");
-let NEW_IMG="";
+const CONFIG = /*CONFIG*/{"whatsapp":"252615275441","email":"saladahmedmohamed28@gmail.com","facebook":"","tiktok":"","github":"https://github.com/SaladAhmed","stats":[["5+","Mashaariic","Projects"],["3","Luqadood","Languages"],["1","Shirkad","Company"]],"about_so":"","about_en":""}/*ENDCONFIG*/;
 let WA = CONFIG.whatsapp;
 let lang = "so";
 const roles = {
@@ -454,7 +405,7 @@ function hrefFor(k,v){
   return /^https?:\/\//i.test(v)?v:"https://"+v;
 }
 function showFor(k,v){
-  if(k==="whatsapp"){const d=v.replace(/\D/g,"");return d.startsWith("47")&&d.length===10?"+47 "+d.slice(2,5)+" "+d.slice(5,7)+" "+d.slice(7):"+"+d}
+  if(k==="whatsapp"){const d=v.replace(/\D/g,"");if(d.startsWith("252")&&d.length===12)return "+252 "+d.slice(3,5)+" "+d.slice(5,8)+" "+d.slice(8);return d.startsWith("47")&&d.length===10?"+47 "+d.slice(2,5)+" "+d.slice(5,7)+" "+d.slice(7):"+"+d}
   return v.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,"");
 }
 function applyConfig(){
@@ -476,54 +427,8 @@ function applyConfig(){
   if(CONFIG.about_so)ab.dataset.so=CONFIG.about_so;
   if(CONFIG.about_en)ab.dataset.en=CONFIG.about_en;
   ab.textContent=ab.dataset[lang];
-  if(NEW_IMG)document.querySelectorAll(".photo img,.about-img img").forEach(i=>i.src=NEW_IMG);
 }
 applyConfig();
-// ---------- edit (pencil) ----------
-const ep=document.getElementById("edit-panel"),emsg=document.getElementById("edit-msg"),fab=document.getElementById("edit-fab");
-const $=id=>document.getElementById(id);
-function store(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-function getStore(k){try{return localStorage.getItem(k)}catch(e){return null}}
-if(location.hash==="#edit")store("salaad-edit","1");
-if(getStore("salaad-edit")==="1")fab.classList.add("show");
-function openEdit(){
-  KEYS.forEach(k=>$("e-"+k).value=CONFIG[k]||"");
-  [1,2,3].forEach(i=>{const s=(CONFIG.stats||[])[i-1]||["","",""];$("e-s"+i+"n").value=s[0];$("e-s"+i+"so").value=s[1];$("e-s"+i+"en").value=s[2]});
-  const ab=$("about-text");$("e-aboutso").value=ab.dataset.so;$("e-abouten").value=ab.dataset.en;
-  $("e-photo-prev").src=NEW_IMG||ORIG_IMG;
-  ep.classList.add("open");fab.classList.remove("show");
-}
-function readEdit(){
-  KEYS.forEach(k=>CONFIG[k]=$("e-"+k).value.trim());
-  CONFIG.stats=[1,2,3].map(i=>[$("e-s"+i+"n").value.trim(),$("e-s"+i+"so").value.trim(),$("e-s"+i+"en").value.trim()]);
-  CONFIG.about_so=$("e-aboutso").value.trim();CONFIG.about_en=$("e-abouten").value.trim();
-}
-if(location.hash==="#edit")openEdit();
-addEventListener("hashchange",()=>{if(location.hash==="#edit"){store("salaad-edit","1");openEdit()}});
-fab.onclick=openEdit;
-$("e-close").onclick=()=>{ep.classList.remove("open");if(getStore("salaad-edit")==="1")fab.classList.add("show");history.replaceState(null,"",location.pathname)};
-$("e-hide").onclick=e=>{e.preventDefault();store("salaad-edit",null);ep.classList.remove("open");fab.classList.remove("show");history.replaceState(null,"",location.pathname)};
-$("e-photo").onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{
-    const im=new Image();im.onload=()=>{
-      const sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");
-      c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      NEW_IMG=c.toDataURL("image/jpeg",.82);$("e-photo-prev").src=NEW_IMG;applyConfig();
-      emsg.textContent="✓ Sawirka waa la beddelay. Riix 'Kaydi' si uu u kaydsamo.";
-    };im.src=r.result;
-  };r.readAsDataURL(f);
-};
-$("e-preview").onclick=()=>{readEdit();applyConfig();emsg.textContent="✓ Waa la beddelay (kaliya browser-kan). Riix 'Kaydi index.html'."};
-$("e-save").onclick=()=>{
-  readEdit();applyConfig();
-  let out=ORIGINAL.replace(/\/\*CONFIG\*\/[\s\S]*?\/\*ENDCONFIG\*\//,()=>"/*CONFIG*/"+JSON.stringify(CONFIG)+"/*ENDCONFIG*/");
-  if(NEW_IMG)out=out.split(ORIG_IMG).join(NEW_IMG);
-  try{
-    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();a.remove();
-    emsg.textContent="✓ index.html waa la kaydiyey (Downloads). GitHub ku beddel faylka hore.";
-  }catch(e){emsg.textContent="Kaydintu halkan kama shaqaynayso — faylka ka fur kombiyuutarkaaga."}
-};
 document.getElementById("yr").textContent=new Date().getFullYear();
 </script>
 </body>
