@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Login | Salad Ahmed</title>
+<style>
+:root{color-scheme:dark;--bg:#060b1f;--card:#0f1a3d;--ink:#e8ecff;--mute:#9aa5cc;--line:#2b376a;--go:#4f8cff;--stop:#ff8f8f;--wait:#f5b942;--on:#060b1f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+label{display:block;font-size:.85rem;color:var(--mute)}
+input{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px}
+button{padding:10px 16px;font:inherit;font-weight:600;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--go);border-color:var(--go);color:var(--on)}
+button.stop{color:var(--stop);border-color:var(--stop)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.email{font-weight:650;overflow-wrap:anywhere}
+.status{font-weight:650}.s-go{color:var(--go)}.s-stop{color:var(--stop)}.s-wait{color:var(--wait)}
+.meta{color:var(--mute);font-size:.9rem;margin:4px 0 12px;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#msg{min-height:1.5em;margin:0 0 12px;overflow-wrap:anywhere}#msg.bad{color:var(--stop)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Ninja Bot Admin</h1><div class="actions" style="margin:0"><button id="out" hidden>Ka bax</button><button id="home">Website-ka</button></div></header>
+<p id="msg" role="status"></p>
+
+<form id="login" class="card" hidden>
+  <h2>Gal</h2>
+  <div class="fields">
+    <label>Email<input id="le" type="email" autocomplete="username" required></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="go">Gal</button>
+  </div>
+  <div class="actions"><button type="button" id="forgot">Password-ka ma ilowday?</button></div>
+</form>
+
+<section id="app" hidden>
+  <form id="add" class="card">
+    <h2>Ku dar qof</h2>
+    <div class="fields">
+      <label>Email<input id="ae" type="email" required></label>
+      <label>Akoonka MT5 (maran = mid kasta)<input id="am" inputmode="numeric" pattern="[0-9]*"></label>
+      <label>Wuxuu dhacayaa (maran = weligiis)<input id="ax" type="date"></label>
+      <button class="go">Ku dar oo oggolow</button>
+    </div>
+    <p class="meta" style="margin:12px 0 0">Qofku wuxuu helayaa email uu password-kiisa ku samaysto.</p>
+  </form>
+  <h2 id="count"></h2>
+  <div id="list"></div>
+</section>
+</main>
+
+<script type="module">
+// ===== KU BUUXI: Firebase Console -> Project settings -> Your apps -> Web app =====
+const firebaseConfig = {
+  apiKey: "AIzaSyClajbdu9IGXjo9O0PwAl6sgrL7wPOjP2w",
+  authDomain: "ninja-bot-5fbdd.firebaseapp.com",
+  projectId: "ninja-bot-5fbdd",
+  appId: "1:335310268303:web:250d8d3c31dac58cab4dfa"
+};
+// ==================================================================================
+
+const $ = id => document.getElementById(id);
+const say = (t, bad) => { $("msg").textContent = t; $("msg").className = bad ? "bad" : ""; };
+
+if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+  say("Marka hore ku buuxi firebaseConfig gudaha faylkan.", true);
+  throw new Error("firebaseConfig waa maran yahay");
+}
+
+const CDN = "https://www.gstatic.com/firebasejs/10.14.1/";
+const [A, U, F] = await Promise.all([
+  import(CDN + "firebase-app.js"), import(CDN + "firebase-auth.js"), import(CDN + "firebase-firestore.js")
+]).catch(e => { say("Firebase lama soo dejin karo. Hubi internet-ka.", true); throw e; });
+
+const app = A.initializeApp(firebaseConfig);
+const auth = U.getAuth(app), db = F.getFirestore(app);
+// App labaad, si abuurista qof cusub aysan adiga kaaga saarin login-ka
+const auth2 = U.getAuth(A.initializeApp(firebaseConfig, "abuur"));
+
+const ERR = {
+  "auth/invalid-credential": "Email ama password khaldan.",
+  "auth/wrong-password": "Email ama password khaldan.",
+  "auth/user-not-found": "Email ama password khaldan.",
+  "auth/too-many-requests": "Isku day badan. Wax yar sug.",
+  "auth/network-request-failed": "Internet-ka ayaa go'an.",
+  "auth/email-already-in-use": "Email-kan akoon hore ayuu leeyahay. Ha ku galo bot-ka, kadibna halkan ayuu ka soo muuqan doonaa isagoo 'Sugaya'.",
+  "permission-denied": "Waa la diiday. Akoonkan admin ma aha."
+};
+const fail = e => { console.error(e); say(ERR[e.code] || e.message, true); };
+
+let licenses = {}, beats = {}, stops = [];
+
+const dayEnd = v => v ? F.Timestamp.fromDate(new Date(v + "T23:59:59")) : null;
+const toInput = ts => { if (!ts) return ""; const d = ts.toDate(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const mt5Num = v => { v = v.trim(); if (!v) return 0; if (!/^\d{1,15}$/.test(v)) throw new Error("Akoonka MT5 waa inuu tiro ahaado."); return Number(v); };
+
+function ago(ts) {
+  if (!ts) return "weli ma shaqayn";
+  const m = Math.floor((Date.now() - ts.toMillis()) / 60000);
+  if (m < 12) return "hadda wuu shaqaynayaa";
+  if (m < 60) return m + " daqiiqo ka hor";
+  if (m < 1440) return Math.floor(m / 60) + " saac ka hor";
+  return Math.floor(m / 1440) + " maalmood ka hor";
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function field(name, type, value) { const l = el("label", "", name), i = el("input"); i.type = type; i.value = value; l.append(i); return [l, i]; }
+
+const cards = new Map();
+function makeCard(uid) {
+  const card = el("article", "card"), top = el("div", "top");
+  const email = el("div", "email"), status = el("div", "status"), meta = el("div", "meta");
+  top.append(email, status);
+  const [l1, mt5] = field("Akoonka MT5 (maran = mid kasta)", "text", "");
+  const [l2, exp] = field("Wuxuu dhacayaa (maran = weligiis)", "date", "");
+  mt5.inputMode = "numeric";
+  const f = el("div", "fields"); f.append(l1, l2);
+  const acts = el("div", "actions"), main = el("button"), save = el("button", "", "Kaydi"), reset = el("button", "", "Dir link password");
+  acts.append(main, save, reset); card.append(top, meta, f, acts);
+  const c = { card, email, status, meta, mt5, exp, main, save, dirty: false };
+  mt5.oninput = exp.oninput = () => c.dirty = true;
+  const write = async (active, done) => {
+    main.disabled = save.disabled = true;
+    try {
+      const addr = (licenses[uid] || beats[uid]).email;
+      await F.setDoc(F.doc(db, "licenses", uid), { email: addr, active, mt5_login: mt5Num(mt5.value), expires: dayEnd(exp.value), updated: F.serverTimestamp() });
+      c.dirty = false; say(addr + ": " + done);
+    } catch (e) { fail(e); }
+    main.disabled = save.disabled = false; render();
+  };
+  main.onclick = () => licenses[uid]?.active ? write(false, "waa la joojiyay.") : write(true, "waa la oggolaaday.");
+  save.onclick = () => write(!!licenses[uid]?.active, "waa la kaydiyay.");
+  reset.onclick = async () => { const a = (licenses[uid] || beats[uid]).email; try { await U.sendPasswordResetEmail(auth, a); say("Link waxaa loo diray " + a); } catch (e) { fail(e); } };
+  return c;
+}
+function render() {
+  const rank = u => !licenses[u] ? 0 : licenses[u].active ? 1 : 2;
+  const ids = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])]
+    .sort((a, b) => rank(a) - rank(b) || (licenses[a] || beats[a]).email.localeCompare((licenses[b] || beats[b]).email));
+  $("count").textContent = ids.length ? `Isticmaaleyaasha (${ids.length})` : "Weli qof ma jiro";
+  for (const [u, c] of cards) if (!ids.includes(u)) { c.card.remove(); cards.delete(u); }
+  ids.forEach((u, i) => {
+    if (!cards.has(u)) cards.set(u, makeCard(u));
+    const c = cards.get(u), L = licenses[u], B = beats[u];
+    c.email.textContent = (L || B).email;
+    const [t, k] = !L ? ["Sugaya oggolaansho", "wait"] : !L.active ? ["La joojiyay", "stop"]
+      : L.expires && L.expires.toMillis() <= Date.now() ? ["Wuu dhacay", "stop"]
+      : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Akoon MT5 khaldan", "wait"] : ["La oggol yahay", "go"];
+    c.status.textContent = t; c.status.className = "status s-" + k;
+    c.meta.textContent = ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${B.dry_run ? " · TEST" : ""}` : "");
+    c.main.textContent = L?.active ? "Jooji" : "Oggolow"; c.main.className = L?.active ? "stop" : "go";
+    c.save.hidden = !L;
+    if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (B?.mt5_login || ""); c.exp.value = toInput(L?.expires); }
+    if ($("list").children[i] !== c.card) $("list").insertBefore(c.card, $("list").children[i] || null);
+  });
+}
+
+let keep = false;  // fariinta diidmada ha tirtirin marka si toos ah looga saaro
+U.onAuthStateChanged(auth, user => {
+  stops.forEach(s => s()); stops = []; licenses = {}; beats = {}; $("app").hidden = true;
+  $("login").hidden = !!user; $("out").hidden = !user;
+  if (!user) { if (!keep) say(""); keep = false; return; }
+  const denied = e => {
+    stops.forEach(s => s()); stops = []; $("app").hidden = true;
+    if (e.code === "permission-denied") { keep = true; say("Akoonkan ma laha oggolaansho. UID: " + user.uid, true); U.signOut(auth); } else fail(e);
+  };
+  const listen = (name, put) => stops.push(F.onSnapshot(F.collection(db, name), s => {
+    put(Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })]))); $("app").hidden = false; render();
+  }, denied));
+  say(""); listen("licenses", v => licenses = v); listen("heartbeats", v => beats = v);
+});
+setInterval(() => { if (!$("app").hidden) render(); }, 60000);
+
+$("login").onsubmit = async e => { e.preventDefault(); try { await U.signInWithEmailAndPassword(auth, $("le").value.trim(), $("lp").value); $("lp").value = ""; } catch (x) { fail(x); } };
+$("home").onclick = () => location.href = "/";
+$("forgot").onclick = async () => {
+  const a = $("le").value.trim(); if (!a) return say("Marka hore qor email-kaaga.", true);
+  try { await U.sendPasswordResetEmail(auth, a); say("Haddii akoonkaasi jiro, link ayaa loo diray."); } catch (x) { fail(x); }
+};
+$("out").onclick = () => U.signOut(auth);
+$("add").onsubmit = async e => {
+  e.preventDefault(); const b = e.submitter; b.disabled = true;
+  try {
+    const email = $("ae").value.trim().toLowerCase(), mt5_login = mt5Num($("am").value), expires = dayEnd($("ax").value);
+    const tmp = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("") + "aA1!";
+    const { user } = await U.createUserWithEmailAndPassword(auth2, email, tmp);
+    await U.signOut(auth2);
+    await F.setDoc(F.doc(db, "licenses", user.uid), { email, active: true, mt5_login, expires, updated: F.serverTimestamp() });
+    $("add").reset();
+    await U.sendPasswordResetEmail(auth, email);
+    say(email + ": waa la oggolaaday, link password-na waa loo diray.");
+  } catch (x) { fail(x); }
+  b.disabled = false;
+};
+</script>
+</body>
+</html>
