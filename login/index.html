@@ -27,6 +27,11 @@ button:disabled{opacity:.5;cursor:wait}
 .meta{color:var(--mute);font-size:.9rem;margin:4px 0 12px;overflow-wrap:anywhere}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #msg{min-height:1.5em;margin:0 0 12px;overflow-wrap:anywhere}#msg.bad{color:var(--stop)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs button{padding:14px;font-size:1.05rem;background:var(--card)}
+.tabs button[aria-selected=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+.tabs small{display:block;font-weight:500;font-size:.85rem}
+select{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -46,18 +51,24 @@ button:disabled{opacity:.5;cursor:wait}
 </form>
 
 <section id="app" hidden>
+  <div class="tabs" role="tablist" aria-label="Device">
+    <button type="button" role="tab" id="tab-mac" aria-controls="panel">MacBook<small></small></button>
+    <button type="button" role="tab" id="tab-windows" aria-controls="panel">Windows<small></small></button>
+  </div>
+  <div id="panel" role="tabpanel">
   <form id="add" class="card">
-    <h2>Add a user</h2>
+    <h2 id="add-title"></h2>
     <div class="fields">
       <label>Email<input id="ae" type="email" required></label>
       <label>MT5 account (empty = any)<input id="am" inputmode="numeric" pattern="[0-9]*"></label>
       <label>Expires (empty = never)<input id="ax" type="date"></label>
       <button class="go">Add and approve</button>
     </div>
-    <p class="meta" style="margin:12px 0 0">They get an email to set their own password. They start in TEST; you decide when to allow LIVE. The MT5 server is chosen in the NinjaBot window.</p>
+    <p class="meta" style="margin:12px 0 0" id="add-help"></p>
   </form>
   <h2 id="count"></h2>
   <div id="list"></div>
+  </div>
 </section>
 </main>
 
@@ -101,6 +112,22 @@ const ERR = {
 const fail = e => { console.error(e); say(ERR[e.code] || e.message, true); };
 
 let licenses = {}, beats = {}, stops = [];
+const DEVICE = {
+  mac: { name: "MacBook", help: "Send them NinjaBot.ex5 and the Mac guide. They run it inside MetaTrader 5 on the MacBook." },
+  windows: { name: "Windows", help: "Send them NinjaBot.exe. They run it on a Windows PC with MetaTrader 5." }
+};
+let tab = "mac";
+const isEA = u => /^EA/.test(beats[u]?.version || "");
+// People added before this split: decide by the app they last used
+const deviceOf = u => DEVICE[licenses[u]?.platform] ? licenses[u].platform : isEA(u) ? "mac" : "windows";
+function pickTab(t) {
+  tab = t;
+  for (const k in DEVICE) { $("tab-" + k).setAttribute("aria-selected", k === t); $("tab-" + k).tabIndex = k === t ? 0 : -1; }
+  $("panel").setAttribute("aria-labelledby", "tab-" + t);
+  $("add-title").textContent = "Add a " + DEVICE[t].name + " user";
+  $("add-help").textContent = "They get an email to set their own password and start in TEST; you decide when to allow LIVE. " + DEVICE[t].help;
+  render();
+}
 
 const dayEnd = v => v ? F.Timestamp.fromDate(new Date(v + "T23:59:59")) : null;
 const toInput = ts => { if (!ts) return ""; const d = ts.toDate(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
@@ -125,16 +152,19 @@ function makeCard(uid) {
   const [l1, mt5] = field("MT5 account (empty = any)", "text", "");
   const [l2, exp] = field("Expires (empty = never)", "date", "");
   mt5.inputMode = "numeric";
-  const f = el("div", "fields"); f.append(l1, l2);
+  const l3 = el("label", "", "Device"), dev = el("select");
+  for (const k in DEVICE) { const o = el("option", "", DEVICE[k].name); o.value = k; dev.append(o); }
+  l3.append(dev);
+  const f = el("div", "fields"); f.append(l1, l2, l3);
   const acts = el("div", "actions"), main = el("button"), live = el("button"), save = el("button", "", "Save"), reset = el("button", "", "Send password link");
   acts.append(main, live, save, reset); card.append(top, meta, f, acts);
-  const c = { card, email, status, meta, mt5, exp, main, live, save, dirty: false };
-  mt5.oninput = exp.oninput = () => c.dirty = true;
+  const c = { card, email, status, meta, mt5, exp, dev, main, live, save, dirty: false };
+  mt5.oninput = exp.oninput = dev.onchange = () => c.dirty = true;
   const write = async (active, isLive, done) => {
     main.disabled = live.disabled = save.disabled = true;
     try {
       const addr = (licenses[uid] || beats[uid]).email;
-      await F.setDoc(F.doc(db, "licenses", uid), { email: addr, active, live: isLive, mt5_login: mt5Num(mt5.value), expires: dayEnd(exp.value), updated: F.serverTimestamp() });
+      await F.setDoc(F.doc(db, "licenses", uid), { email: addr, active, live: isLive, platform: dev.value, mt5_login: mt5Num(mt5.value), expires: dayEnd(exp.value), updated: F.serverTimestamp() });
       c.dirty = false; say(addr + ": " + done);
     } catch (e) { fail(e); }
     main.disabled = live.disabled = save.disabled = false; render();
@@ -147,9 +177,14 @@ function makeCard(uid) {
 }
 function render() {
   const rank = u => !licenses[u] ? 0 : licenses[u].active ? 1 : 2;
-  const ids = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])]
+  const all = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])];
+  for (const k in DEVICE) {
+    const mine = all.filter(u => deviceOf(u) === k), wait = mine.filter(u => !licenses[u]).length;
+    $("tab-" + k).querySelector("small").textContent = mine.length + (mine.length === 1 ? " user" : " users") + (wait ? " · " + wait + " waiting" : "");
+  }
+  const ids = all.filter(u => deviceOf(u) === tab)
     .sort((a, b) => rank(a) - rank(b) || (licenses[a] || beats[a]).email.localeCompare((licenses[b] || beats[b]).email));
-  $("count").textContent = ids.length ? `Users (${ids.length})` : "No users yet";
+  $("count").textContent = ids.length ? `${DEVICE[tab].name} users (${ids.length})` : `No ${DEVICE[tab].name} users yet`;
   for (const [u, c] of cards) if (!ids.includes(u)) { c.card.remove(); cards.delete(u); }
   ids.forEach((u, i) => {
     if (!cards.has(u)) cards.set(u, makeCard(u));
@@ -159,10 +194,10 @@ function render() {
       : L.expires && L.expires.toMillis() <= Date.now() ? ["Expired", "stop"]
       : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Wrong MT5 account", "wait"] : [L.live ? "Approved · LIVE" : "Approved · TEST only", L.live ? "wait" : "go"];
     c.status.textContent = t; c.status.className = "status s-" + k;
-    c.meta.textContent = ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${B.dry_run ? " · running TEST" : " · running LIVE"}` : "");
+    c.meta.textContent = ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${(Date.now() - (B.last_seen?.toMillis() || 0) < 720000 ? " · running " : " · last mode ") + (B.dry_run ? "TEST" : "LIVE")}${L?.platform && B.version && (L.platform === "mac") !== isEA(u) ? " · uses the " + (isEA(u) ? "MacBook" : "Windows") + " app" : ""}` : "");
     c.main.textContent = L?.active ? "Stop" : "Approve"; c.main.className = L?.active ? "stop" : "go";
     c.save.hidden = !L; c.live.hidden = !L?.active; c.live.textContent = L?.live ? "Back to TEST" : "Allow LIVE";
-    if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (B?.mt5_login || ""); c.exp.value = toInput(L?.expires); }
+    if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (B?.mt5_login || ""); c.exp.value = toInput(L?.expires); c.dev.value = deviceOf(u); }
     if ($("list").children[i] !== c.card) $("list").insertBefore(c.card, $("list").children[i] || null);
   });
 }
@@ -181,6 +216,11 @@ U.onAuthStateChanged(auth, user => {
   }, denied));
   say(""); listen("licenses", v => licenses = v); listen("heartbeats", v => beats = v);
 });
+for (const k in DEVICE) {
+  $("tab-" + k).onclick = () => pickTab(k);
+  $("tab-" + k).onkeydown = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { pickTab(k === "mac" ? "windows" : "mac"); $("tab-" + tab).focus(); } };
+}
+pickTab(tab);
 setInterval(() => { if (!$("app").hidden) render(); }, 60000);
 
 $("login").onsubmit = async e => { e.preventDefault(); try { await U.signInWithEmailAndPassword(auth, $("le").value.trim(), $("lp").value); $("lp").value = ""; } catch (x) { fail(x); } };
@@ -193,14 +233,15 @@ $("out").onclick = () => U.signOut(auth);
 $("add").onsubmit = async e => {
   e.preventDefault(); const b = e.submitter; b.disabled = true;
   try {
+    const platform = tab;  // the tab that was open when the button was pressed
     const email = $("ae").value.trim().toLowerCase(), mt5_login = mt5Num($("am").value), expires = dayEnd($("ax").value);
     const tmp = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("") + "aA1!";
     const { user } = await U.createUserWithEmailAndPassword(auth2, email, tmp);
     await U.signOut(auth2);
-    await F.setDoc(F.doc(db, "licenses", user.uid), { email, active: true, live: false, mt5_login, expires, updated: F.serverTimestamp() });
+    await F.setDoc(F.doc(db, "licenses", user.uid), { email, active: true, live: false, platform, mt5_login, expires, updated: F.serverTimestamp() });
     $("add").reset();
     await U.sendPasswordResetEmail(auth, email);
-    say(email + ": approved, password link sent.");
+    say(email + ": approved for " + DEVICE[platform].name + ", password link sent.");
   } catch (x) { fail(x); }
   b.disabled = false;
 };
