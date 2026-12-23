@@ -119,7 +119,8 @@ const DEVICE = {
 let tab = "mac";
 const isEA = u => /^EA/.test(beats[u]?.version || "");
 // People added before this split: decide by the app they last used
-const deviceOf = u => DEVICE[licenses[u]?.platform] ? licenses[u].platform : isEA(u) ? "mac" : "windows";
+const deviceOf = u => DEVICE[licenses[u]?.platform] || licenses[u]?.platform === "both" ? licenses[u].platform : isEA(u) ? "mac" : "windows";
+const onDevice = (u, k) => [k, "both"].includes(deviceOf(u));
 function pickTab(t) {
   tab = t;
   for (const k in DEVICE) { $("tab-" + k).setAttribute("aria-selected", k === t); $("tab-" + k).tabIndex = k === t ? 0 : -1; }
@@ -154,6 +155,7 @@ function makeCard(uid) {
   mt5.inputMode = "numeric";
   const l3 = el("label", "", "Device"), dev = el("select");
   for (const k in DEVICE) { const o = el("option", "", DEVICE[k].name); o.value = k; dev.append(o); }
+  const both = el("option", "", "Both"); both.value = "both"; dev.append(both);
   l3.append(dev);
   const f = el("div", "fields"); f.append(l1, l2, l3);
   const acts = el("div", "actions"), main = el("button"), live = el("button"), save = el("button", "", "Save"), reset = el("button", "", "Send password link");
@@ -179,10 +181,10 @@ function render() {
   const rank = u => !licenses[u] ? 0 : licenses[u].active ? 1 : 2;
   const all = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])];
   for (const k in DEVICE) {
-    const mine = all.filter(u => deviceOf(u) === k), wait = mine.filter(u => !licenses[u]).length;
+    const mine = all.filter(u => onDevice(u, k)), wait = mine.filter(u => !licenses[u]).length;
     $("tab-" + k).querySelector("small").textContent = mine.length + (mine.length === 1 ? " user" : " users") + (wait ? " · " + wait + " waiting" : "");
   }
-  const ids = all.filter(u => deviceOf(u) === tab)
+  const ids = all.filter(u => onDevice(u, tab))
     .sort((a, b) => rank(a) - rank(b) || (licenses[a] || beats[a]).email.localeCompare((licenses[b] || beats[b]).email));
   $("count").textContent = ids.length ? `${DEVICE[tab].name} users (${ids.length})` : `No ${DEVICE[tab].name} users yet`;
   for (const [u, c] of cards) if (!ids.includes(u)) { c.card.remove(); cards.delete(u); }
@@ -194,7 +196,7 @@ function render() {
       : L.expires && L.expires.toMillis() <= Date.now() ? ["Expired", "stop"]
       : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Wrong MT5 account", "wait"] : [L.live ? "Approved · LIVE" : "Approved · TEST only", L.live ? "wait" : "go"];
     c.status.textContent = t; c.status.className = "status s-" + k;
-    c.meta.textContent = ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${(Date.now() - (B.last_seen?.toMillis() || 0) < 720000 ? " · running " : " · last mode ") + (B.dry_run ? "TEST" : "LIVE")}${L?.platform && B.version && (L.platform === "mac") !== isEA(u) ? " · uses the " + (isEA(u) ? "MacBook" : "Windows") + " app" : ""}` : "");
+    c.meta.textContent = ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${(Date.now() - (B.last_seen?.toMillis() || 0) < 720000 ? " · running " : " · last mode ") + (B.dry_run ? "TEST" : "LIVE")}${DEVICE[L?.platform] && B.version && (L.platform === "mac") !== isEA(u) ? " · uses the " + (isEA(u) ? "MacBook" : "Windows") + " app" : ""}` : "");
     c.main.textContent = L?.active ? "Stop" : "Approve"; c.main.className = L?.active ? "stop" : "go";
     c.save.hidden = !L; c.live.hidden = !L?.active; c.live.textContent = L?.live ? "Back to TEST" : "Allow LIVE";
     if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (B?.mt5_login || ""); c.exp.value = toInput(L?.expires); c.dev.value = deviceOf(u); }
@@ -235,6 +237,18 @@ $("add").onsubmit = async e => {
   try {
     const platform = tab;  // the tab that was open when the button was pressed
     const email = $("ae").value.trim().toLowerCase(), mt5_login = mt5Num($("am").value), expires = dayEnd($("ax").value);
+    // Already known (you, or someone on the other device): extend them instead of creating a new login
+    const old = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])].find(u => (licenses[u] || beats[u]).email.toLowerCase() === email);
+    if (old) {
+      const L = licenses[old], both = !!L && !onDevice(old, platform) || L?.platform === "both" || (!L && deviceOf(old) !== platform);
+      const account = mt5_login || L?.mt5_login || 0;
+      await F.setDoc(F.doc(db, "licenses", old), { email, active: true, live: !!(L?.active && L.live), platform: both ? "both" : platform,
+        mt5_login: account, expires: expires || L?.expires || null, updated: F.serverTimestamp() });
+      if (cards.has(old)) cards.get(old).dirty = false;
+      $("add").reset(); render();
+      say(email + ": approved for " + (both ? "MacBook and Windows" : DEVICE[platform].name) + (account ? ", MT5 account " + account + " only." : ", any MT5 account.") + " Same login and password as before.");
+      b.disabled = false; return;
+    }
     const tmp = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join("") + "aA1!";
     const { user } = await U.createUserWithEmailAndPassword(auth2, email, tmp);
     await U.signOut(auth2);
