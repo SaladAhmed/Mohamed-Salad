@@ -32,12 +32,15 @@ button:disabled{opacity:.5;cursor:wait}
 .tabs button[aria-selected=true]{background:var(--go);border-color:var(--go);color:var(--on)}
 .tabs small{display:block;font-weight:500;font-size:.85rem}
 select{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:1rem;color:var(--ink);margin:12px 0}.check input{width:20px;height:20px;margin:2px 0 0;flex:none}
+#friend ol{padding-left:1.3em;margin:0}#friend li{margin-bottom:10px}#friend a{color:var(--go)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;margin:8px 0}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Ninja Bot Admin</h1><div class="actions" style="margin:0"><button id="out" hidden>Sign out</button><button id="home">Website</button></div></header>
+<header><h1 id="title">Ninja Bot</h1><div class="actions" style="margin:0"><button id="out" hidden>Sign out</button><button id="home">Website</button></div></header>
 <p id="msg" role="status"></p>
 
 <form id="login" class="card" hidden>
@@ -48,6 +51,15 @@ select{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);back
     <button class="go">Sign in</button>
   </div>
   <div class="actions"><button type="button" id="forgot">Forgot password?</button></div>
+</form>
+<form id="signup" class="card" hidden>
+  <h2>New here? Create your login</h2>
+  <div class="fields">
+    <label>Email<input id="se" type="email" autocomplete="username" required></label>
+    <label>Choose a password (at least 8 characters)<input id="sp" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="go">Create login</button>
+  </div>
+  <p class="meta" style="margin:12px 0 0">Do not use your MT5 password here. The owner approves you before you can use the bot.</p>
 </form>
 
 <section id="app" hidden>
@@ -68,6 +80,79 @@ select{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);back
   </form>
   <h2 id="count"></h2>
   <div id="list"></div>
+  </div>
+  <form id="upload" class="card">
+    <h2>Bot file for your users</h2>
+    <p class="meta" id="file-now"></p>
+    <div class="fields">
+      <label>NinjaBot.ex5<input id="uf" type="file" accept=".ex5" required></label>
+      <label>Version<input id="uv" placeholder="1.2" maxlength="20" required></label>
+      <button class="go">Upload</button>
+    </div>
+  </form>
+</section>
+
+<section id="friend" hidden>
+  <div class="card"><div class="top"><div class="email" id="f-email"></div><div class="status" id="f-status"></div></div><p class="meta" id="f-meta" style="margin-bottom:0"></p></div>
+  <div id="verify" class="card" hidden>
+    <h2>Confirm your email</h2>
+    <p style="margin:0">We sent a link to your email. Open it, then come back here and press Continue. Look in spam if you do not see it.</p>
+    <div class="actions"><button type="button" class="go" id="v-go">Continue</button><button type="button" id="v-again">Send the link again</button></div>
+  </div>
+  <form id="ask" class="card" hidden>
+    <h2>Ask for access</h2>
+    <div class="fields">
+      <label>MT5 account number<input id="qm" inputmode="numeric" pattern="[0-9]{3,15}" title="Numbers only" autocomplete="off" required></label>
+      <label>Your computer<select id="qp"><option value="mac">MacBook</option><option value="windows">Windows</option></select></label>
+      <button class="go">Send request</button>
+    </div>
+    <p class="meta" style="margin:12px 0 0">Only the account number, never your MT5 password. The bot will work on this account only. The owner sees your email and this number.</p>
+  </form>
+  <form id="accept" class="card" hidden>
+    <h2>Before you download</h2>
+    <p id="risk" style="white-space:pre-line;margin:0"></p>
+    <label class="check"><input type="checkbox" id="agree" required><span>I have read this and I agree. / Waan akhriyay, waana oggolahay.</span></label>
+    <button class="go">Continue</button>
+  </form>
+  <div id="get" hidden>
+    <div class="card">
+      <h2>1. Download the bot</h2>
+      <div class="actions" style="margin:0"><button type="button" class="go" id="dl">Download NinjaBot.ex5</button></div>
+      <p class="meta" id="f-file" style="margin-bottom:0"></p>
+    </div>
+    <div class="tabs" role="group" aria-label="Your computer"><button type="button" id="os-mac" aria-selected="true">MacBook</button><button type="button" id="os-windows" aria-selected="false">Windows</button></div>
+    <div class="card">
+      <h2>2. Install</h2>
+      <ol id="steps-mac">
+        <li>Install MetaTrader 5 from <a href="https://download.terminal.free/cdn/web/metaquotes.ltd/mt5/MetaTrader5.pkg.zip">this link</a>. Do not use the App Store version, it cannot run bots.</li>
+        <li>Open MetaTrader 5, then File &gt; Login to Trade Account. Enter your MT5 account there, never on this website.</li>
+        <li>Open Terminal (Cmd + Space, type Terminal). Copy this line, paste it and press Enter. It only opens a folder called Experts.
+          <pre id="cmd">find "$HOME/Library/Application Support" -type d -path "*MetaTrader 5/MQL5/Experts" -exec open {} \; 2&gt;/dev/null</pre><button type="button" id="copy">Copy line</button></li>
+        <li>Drag NinjaBot.ex5 from Downloads into that Experts window. If you had an older version, choose Replace, then quit MetaTrader and open it again.</li>
+      </ol>
+      <ol id="steps-windows" hidden>
+        <li>Install MetaTrader 5 from your broker or from <a href="https://www.metatrader5.com/en/download">metatrader5.com</a>.</li>
+        <li>Open MetaTrader 5, then File &gt; Login to Trade Account. Enter your MT5 account there, never on this website.</li>
+        <li>File &gt; Open Data Folder. Open MQL5, then Experts.</li>
+        <li>Copy NinjaBot.ex5 from Downloads into that folder. If you had an older version, choose Replace, then close MetaTrader and open it again.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>3. Allow the connection</h2>
+      <p style="margin:0">In MetaTrader: Tools &gt; Options &gt; Experts. Tick "Allow algorithmic trading" and "Allow WebRequest for listed URL", then add these three, one per line:</p>
+      <pre>https://identitytoolkit.googleapis.com
+https://securetoken.googleapis.com
+https://firestore.googleapis.com</pre>
+    </div>
+    <div class="card">
+      <h2>4. Start</h2>
+      <ol>
+        <li>In the Navigator, right-click Expert Advisors &gt; Refresh, then double-click NinjaBot.</li>
+        <li>In the Inputs tab, type <b id="f-login"></b> as the email and the password you use on this page. Set "I agree" to true. Leave LIVE on false to test first.</li>
+        <li>Press OK, then Algo Trading at the top so it turns green. The panel should say Running: TEST.</li>
+      </ol>
+      <p class="meta" style="margin-bottom:0">Use one chart only. The computer must stay on and awake with MetaTrader open. The owner sees your email, MT5 number, server and whether you run TEST or LIVE. The owner does not see your balance, your trades or your MT5 password.</p>
+    </div>
   </div>
 </section>
 </main>
@@ -107,19 +192,22 @@ const ERR = {
   "auth/too-many-requests": "Too many attempts. Wait a little.",
   "auth/network-request-failed": "You are offline.",
   "auth/email-already-in-use": "This email already has an account. Look in the list below; if it is not there, it appears as 'Waiting' once they sign in to the bot.",
-  "permission-denied": "Denied. This account is not the admin."
+  "permission-denied": "Denied by Firebase."
 };
 const fail = e => { console.error(e); say(ERR[e.code] || e.message, true); };
 
-let licenses = {}, beats = {}, stops = [];
+let licenses = {}, beats = {}, accepts = {}, requests = {}, stops = [];
+const known = () => [...new Set([...Object.keys(licenses), ...Object.keys(beats), ...Object.keys(requests)])];
+const mailOf = u => (licenses[u] || requests[u] || beats[u]).email;
+const when = ts => ts.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const DEVICE = {
-  mac: { name: "MacBook", help: "Send them NinjaBot.ex5 and the Mac guide. They run it inside MetaTrader 5 on the MacBook." },
-  windows: { name: "Windows", help: "Send them NinjaBot.exe. They run it on a Windows PC with MetaTrader 5." }
+  mac: { name: "MacBook", help: "Easier: send them www.saladahmed.eu/login. They fill in their own details, appear below and you press Approve." },
+  windows: { name: "Windows", help: "Easier: send them www.saladahmed.eu/login. They fill in their own details, appear below and you press Approve." }
 };
 let tab = "mac";
 const isEA = u => /^EA/.test(beats[u]?.version || "");
 // People added before this split: decide by the app they last used
-const deviceOf = u => DEVICE[licenses[u]?.platform] || licenses[u]?.platform === "both" ? licenses[u].platform : isEA(u) ? "mac" : "windows";
+const deviceOf = u => DEVICE[licenses[u]?.platform] || licenses[u]?.platform === "both" ? licenses[u].platform : requests[u] ? requests[u].platform : isEA(u) ? "mac" : "windows";
 const onDevice = (u, k) => [k, "both"].includes(deviceOf(u));
 function pickTab(t) {
   tab = t;
@@ -165,59 +253,128 @@ function makeCard(uid) {
   const write = async (active, isLive, done) => {
     main.disabled = live.disabled = save.disabled = true;
     try {
-      const addr = (licenses[uid] || beats[uid]).email;
+      const addr = mailOf(uid);
       await F.setDoc(F.doc(db, "licenses", uid), { email: addr, active, live: isLive, platform: dev.value, mt5_login: mt5Num(mt5.value), expires: dayEnd(exp.value), updated: F.serverTimestamp() });
       c.dirty = false; say(addr + ": " + done);
     } catch (e) { fail(e); }
     main.disabled = live.disabled = save.disabled = false; render();
   };
   main.onclick = () => licenses[uid]?.active ? write(false, false, "stopped.") : write(true, false, "approved (TEST).");
-  live.onclick = () => licenses[uid]?.live ? write(true, false, "set back to TEST.") : write(true, true, "LIVE allowed: real orders.");
+  live.onclick = () => !licenses[uid] ? write(false, false, "rejected.") : licenses[uid].live ? write(true, false, "set back to TEST.") : write(true, true, "LIVE allowed: real orders.");
   save.onclick = () => write(!!licenses[uid]?.active, !!licenses[uid]?.live, "saved.");
-  reset.onclick = async () => { const a = (licenses[uid] || beats[uid]).email; try { await U.sendPasswordResetEmail(auth, a); say("Link sent to " + a); } catch (e) { fail(e); } };
+  reset.onclick = async () => { const a = mailOf(uid); try { await U.sendPasswordResetEmail(auth, a); say("Link sent to " + a); } catch (e) { fail(e); } };
   return c;
 }
 function render() {
   const rank = u => !licenses[u] ? 0 : licenses[u].active ? 1 : 2;
-  const all = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])];
+  const all = known();
   for (const k in DEVICE) {
     const mine = all.filter(u => onDevice(u, k)), wait = mine.filter(u => !licenses[u]).length;
     $("tab-" + k).querySelector("small").textContent = mine.length + (mine.length === 1 ? " user" : " users") + (wait ? " · " + wait + " waiting" : "");
   }
   const ids = all.filter(u => onDevice(u, tab))
-    .sort((a, b) => rank(a) - rank(b) || (licenses[a] || beats[a]).email.localeCompare((licenses[b] || beats[b]).email));
+    .sort((a, b) => rank(a) - rank(b) || mailOf(a).localeCompare(mailOf(b)));
   $("count").textContent = ids.length ? `${DEVICE[tab].name} users (${ids.length})` : `No ${DEVICE[tab].name} users yet`;
   for (const [u, c] of cards) if (!ids.includes(u)) { c.card.remove(); cards.delete(u); }
   ids.forEach((u, i) => {
     if (!cards.has(u)) cards.set(u, makeCard(u));
     const c = cards.get(u), L = licenses[u], B = beats[u];
-    c.email.textContent = (L || B).email;
+    c.email.textContent = mailOf(u);
     const [t, k] = !L ? ["Waiting for approval", "wait"] : !L.active ? ["Stopped", "stop"]
       : L.expires && L.expires.toMillis() <= Date.now() ? ["Expired", "stop"]
       : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Wrong MT5 account", "wait"] : [L.live ? "Approved · LIVE" : "Approved · TEST only", L.live ? "wait" : "go"];
     c.status.textContent = t; c.status.className = "status s-" + k;
-    c.meta.textContent = ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${(Date.now() - (B.last_seen?.toMillis() || 0) < 720000 ? " · running " : " · last mode ") + (B.dry_run ? "TEST" : "LIVE")}${DEVICE[L?.platform] && B.version && (L.platform === "mac") !== isEA(u) ? " · uses the " + (isEA(u) ? "MacBook" : "Windows") + " app" : ""}` : "");
+    c.meta.textContent = (!L && requests[u] ? "asked for access " + when(requests[u].created) + " · " : "") + ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${(Date.now() - (B.last_seen?.toMillis() || 0) < 720000 ? " · running " : " · last mode ") + (B.dry_run ? "TEST" : "LIVE")}` : "") + (accepts[u] ? " · accepted the risk text " + when(accepts[u].accepted) : "");
     c.main.textContent = L?.active ? "Stop" : "Approve"; c.main.className = L?.active ? "stop" : "go";
-    c.save.hidden = !L; c.live.hidden = !L?.active; c.live.textContent = L?.live ? "Back to TEST" : "Allow LIVE";
-    if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (B?.mt5_login || ""); c.exp.value = toInput(L?.expires); c.dev.value = deviceOf(u); }
+    c.save.hidden = !L; c.live.hidden = !!L && !L.active; c.live.textContent = !L ? "Reject" : L.live ? "Back to TEST" : "Allow LIVE";
+    if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (requests[u]?.mt5_login || B?.mt5_login || ""); c.exp.value = toInput(L?.expires); c.dev.value = deviceOf(u); }
     if ($("list").children[i] !== c.card) $("list").insertBefore(c.card, $("list").children[i] || null);
   });
 }
 
 let keep = false;  // fariinta diidmada ha tirtirin marka si toos ah looga saaro
 U.onAuthStateChanged(auth, user => {
-  stops.forEach(s => s()); stops = []; licenses = {}; beats = {}; $("app").hidden = true;
-  $("login").hidden = !!user; $("out").hidden = !user;
+  stops.forEach(s => s()); stops = []; licenses = {}; beats = {}; accepts = {}; requests = {}; $("app").hidden = $("friend").hidden = true; $("title").textContent = "Ninja Bot";
+  $("login").hidden = $("signup").hidden = !!user; $("out").hidden = !user;
   if (!user) { if (!keep) say(""); keep = false; return; }
+  let friend = false;
   const denied = e => {
+    if (friend) return;
     stops.forEach(s => s()); stops = []; $("app").hidden = true;
-    if (e.code === "permission-denied") { keep = true; say("This account has no access. UID: " + user.uid, true); U.signOut(auth); } else fail(e);
+    if (e.code === "permission-denied") { friend = true; showFriend(user); } else fail(e);
   };
   const listen = (name, put) => stops.push(F.onSnapshot(F.collection(db, name), s => {
-    put(Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })]))); $("app").hidden = false; render();
+    put(Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })]))); $("app").hidden = false; $("title").textContent = "Ninja Bot Admin"; render();
   }, denied));
   say(""); listen("licenses", v => licenses = v); listen("heartbeats", v => beats = v);
+  // These are extras: a problem here must not close the admin page
+  stops.push(F.onSnapshot(F.collection(db, "accepts"), s => { accepts = Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })])); render(); }, e => console.error(e)));
+  stops.push(F.onSnapshot(F.collection(db, "requests"), s => { requests = Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })])); render(); }, e => console.error(e)));
+  stops.push(F.onSnapshot(F.doc(db, "files", "bot"), s => $("file-now").textContent = s.exists() ? "Now: " + fileText(s.data({ serverTimestamps: "estimate" })) : "No file uploaded yet. Users cannot download.", e => { $("file-now").textContent = "Files are not switched on in Firebase yet."; console.error(e); }));
 });
+
+// ===== Page for approved users =====
+const RISK = "Trading can lose money, including everything in your account. No profit is promised. You decide yourself whether to use the bot, on which account and with how much. You are responsible for your own account.\n\nGanacsigu lacag wuu lumin karaa, xitaa inta akoonka ku jirta oo dhan. Faa'iido laguuma ballan qaadin. Adiga ayaa go'aansanaya inaad bot-ka isticmaasho, akoonka iyo lacagta. Akoonkaaga adiga ayaa mas'uul ka ah.";
+$("risk").textContent = RISK;
+const fileText = f => `version ${f.version} · ${Math.round(f.size / 1024)} KB · ${when(f.updated)}`;
+let me = null, redraw = () => {};
+function showFriend(user) {
+  me = user; $("friend").hidden = false; $("f-email").textContent = $("f-login").textContent = user.email;
+  let L = null, accepted = false, asked = null, ready = 0;
+  const draw = redraw = () => {
+    const over = L?.expires && L.expires.toMillis() <= Date.now(), ok = !!L?.active && !over;
+    const [t, k] = !L ? [asked ? "Waiting for the owner" : "Not approved yet", "wait"] : over ? ["Expired", "stop"] : !L.active ? ["Stopped", "stop"] : [L.live ? "Approved · LIVE allowed" : "Approved · TEST only", "go"];
+    $("f-status").textContent = t; $("f-status").className = "status s-" + k;
+    $("f-meta").textContent = !L ? (asked ? "Request sent for MT5 account " + asked.mt5_login + ". This page changes by itself when the owner approves you." : "") : !ok ? "Contact the owner to get access." : (L.mt5_login ? "Only for MT5 account " + L.mt5_login : "Any MT5 account") + (L.expires ? " · until " + when(L.expires) : "");
+    const fresh = ready >= 2 && !L && !asked;
+    $("verify").hidden = !fresh || user.emailVerified; $("ask").hidden = !fresh || !user.emailVerified;
+    $("accept").hidden = !ok || accepted; $("get").hidden = !ok || !accepted;
+  };
+  stops.push(F.onSnapshot(F.doc(db, "licenses", user.uid), s => { L = s.exists() ? s.data({ serverTimestamps: "estimate" }) : null; ready++; draw(); }, fail));
+  stops.push(F.onSnapshot(F.doc(db, "requests", user.uid), s => { asked = s.exists() && !s.metadata.hasPendingWrites ? s.data() : null; ready++; draw(); }, fail));
+  stops.push(F.onSnapshot(F.doc(db, "accepts", user.uid), s => { accepted = s.exists() && !s.metadata.hasPendingWrites; draw(); }, fail));
+}
+$("v-go").onclick = async () => {
+  try { await me.reload(); if (!me.emailVerified) return say("Not confirmed yet. Open the link in your email first.", true); await me.getIdToken(true); say(""); redraw(); } catch (x) { fail(x); }
+};
+$("v-again").onclick = async () => { try { await U.sendEmailVerification(me); say("Link sent to " + me.email); } catch (x) { fail(x); } };
+$("ask").onsubmit = async e => {
+  e.preventDefault(); const b = e.submitter; b.disabled = true;
+  try { await me.getIdToken(true); await F.setDoc(F.doc(db, "requests", me.uid), { email: me.email, mt5_login: mt5Num($("qm").value), platform: $("qp").value, created: F.serverTimestamp() }); say(""); } catch (x) { fail(x); }
+  b.disabled = false;
+};
+if (/Win/.test(navigator.userAgent)) $("qp").value = "windows";
+$("accept").onsubmit = async e => {
+  e.preventDefault(); const b = e.submitter; b.disabled = true;
+  try { await F.setDoc(F.doc(db, "accepts", me.uid), { email: me.email, text: RISK, accepted: F.serverTimestamp() }); say(""); } catch (x) { fail(x); }
+  b.disabled = false;
+};
+$("dl").onclick = async () => {
+  $("dl").disabled = true;
+  try {
+    const s = await F.getDoc(F.doc(db, "files", "bot"));
+    if (!s.exists()) say("The owner has not uploaded the bot yet.", true);
+    else {
+      const f = s.data(), a = el("a"); a.href = URL.createObjectURL(new Blob([f.data.toUint8Array()], { type: "application/octet-stream" })); a.download = "NinjaBot.ex5"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      $("f-file").textContent = "Downloaded: " + fileText(f); say("");
+    }
+  } catch (x) { x.code === "permission-denied" ? say("Your access is not active. Contact the owner.", true) : fail(x); }
+  $("dl").disabled = false;
+};
+for (const k of ["mac", "windows"]) $("os-" + k).onclick = () => { for (const j of ["mac", "windows"]) { $("os-" + j).setAttribute("aria-selected", j === k); $("steps-" + j).hidden = j !== k; } };
+if (/Win/.test(navigator.userAgent)) $("os-windows").click();
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("cmd").textContent); $("copy").textContent = "Copied"; } catch { say("Select the line and copy it by hand.", true); } };
+$("upload").onsubmit = async e => {
+  e.preventDefault(); const b = e.submitter; b.disabled = true;
+  try {
+    const f = $("uf").files[0], d = new Uint8Array(await f.arrayBuffer());
+    if (!/\.ex5$/i.test(f.name) || d.length > 900000) throw new Error("Choose NinjaBot.ex5 (at most 900 KB).");
+    await F.setDoc(F.doc(db, "files", "bot"), { data: F.Bytes.fromUint8Array(d), size: d.length, version: $("uv").value.trim(), updated: F.serverTimestamp() });
+    $("upload").reset(); say("Uploaded. Your approved users can download it now.");
+  } catch (x) { fail(x); }
+  b.disabled = false;
+};
 for (const k in DEVICE) {
   $("tab-" + k).onclick = () => pickTab(k);
   $("tab-" + k).onkeydown = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { pickTab(k === "mac" ? "windows" : "mac"); $("tab-" + tab).focus(); } };
@@ -226,6 +383,12 @@ pickTab(tab);
 setInterval(() => { if (!$("app").hidden) render(); }, 60000);
 
 $("login").onsubmit = async e => { e.preventDefault(); try { await U.signInWithEmailAndPassword(auth, $("le").value.trim(), $("lp").value); $("lp").value = ""; } catch (x) { fail(x); } };
+$("signup").onsubmit = async e => {
+  e.preventDefault(); const b = e.submitter; b.disabled = true;
+  try { const { user } = await U.createUserWithEmailAndPassword(auth, $("se").value.trim().toLowerCase(), $("sp").value); $("signup").reset(); await U.sendEmailVerification(user); }
+  catch (x) { x.code === "auth/email-already-in-use" ? say("This email already has a login. Sign in above, or press Forgot password.", true) : fail(x); }
+  b.disabled = false;
+};
 $("home").onclick = () => location.href = "/";
 $("forgot").onclick = async () => {
   const a = $("le").value.trim(); if (!a) return say("Type your email first.", true);
@@ -238,10 +401,10 @@ $("add").onsubmit = async e => {
     const platform = tab;  // the tab that was open when the button was pressed
     const email = $("ae").value.trim().toLowerCase(), mt5_login = mt5Num($("am").value), expires = dayEnd($("ax").value);
     // Already known (you, or someone on the other device): extend them instead of creating a new login
-    const old = [...new Set([...Object.keys(licenses), ...Object.keys(beats)])].find(u => (licenses[u] || beats[u]).email.toLowerCase() === email);
+    const old = known().find(u => mailOf(u).toLowerCase() === email);
     if (old) {
       const L = licenses[old], both = !!L && !onDevice(old, platform) || L?.platform === "both" || (!L && deviceOf(old) !== platform);
-      const account = mt5_login || L?.mt5_login || 0;
+      const account = mt5_login || L?.mt5_login || (!L && requests[old]?.mt5_login) || 0;
       await F.setDoc(F.doc(db, "licenses", old), { email, active: true, live: !!(L?.active && L.live), platform: both ? "both" : platform,
         mt5_login: account, expires: expires || L?.expires || null, updated: F.serverTimestamp() });
       if (cards.has(old)) cards.get(old).dirty = false;
