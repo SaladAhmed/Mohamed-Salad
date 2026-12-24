@@ -148,10 +148,11 @@ https://firestore.googleapis.com</pre>
       <h2>4. Start</h2>
       <ol>
         <li>In the Navigator, right-click Expert Advisors &gt; Refresh, then double-click NinjaBot.</li>
-        <li>In the Inputs tab, type <b id="f-login"></b> as the email and the password you use on this page. Set "I agree" to true. Leave LIVE on false to test first.</li>
-        <li>Press OK, then Algo Trading at the top so it turns green. The panel should say Running: TEST.</li>
+        <li>In the Inputs tab, type <b id="f-login"></b> as the email and the password you use on this page. Set "I agree" to true. In Pairs, type what you want to trade, for example GOLD or EURUSD. Start with a demo account.</li>
+        <li>Press OK, then Algo Trading at the top so it turns green. The panel should say Running. "Weak, no trades" is normal: the bot refuses pairs it cannot predict well enough.</li>
+        <li>Happy with the demo and want real money? Send the owner your real MT5 account number. When the owner allows it, log in to that account and set REAL MONEY to true. You can lose that money.</li>
       </ol>
-      <p class="meta" style="margin-bottom:0">Use one chart only. The computer must stay on and awake with MetaTrader open. The owner sees your email, MT5 number, server and whether you run TEST or LIVE. The owner does not see your balance, your trades or your MT5 password.</p>
+      <p class="meta" style="margin-bottom:0">Use one chart only. The computer must stay on and awake with MetaTrader open. The owner sees your email, MT5 number, server and whether it is a demo or a real account. The owner does not see your balance, your trades or your MT5 password.</p>
     </div>
   </div>
 </section>
@@ -214,7 +215,7 @@ function pickTab(t) {
   for (const k in DEVICE) { $("tab-" + k).setAttribute("aria-selected", k === t); $("tab-" + k).tabIndex = k === t ? 0 : -1; }
   $("panel").setAttribute("aria-labelledby", "tab-" + t);
   $("add-title").textContent = "Add a " + DEVICE[t].name + " user";
-  $("add-help").textContent = "They get an email to set their own password and start in TEST; you decide when to allow LIVE. " + DEVICE[t].help;
+  $("add-help").textContent = "They get an email to set their own password and start on a demo account; you decide when to allow real money. " + DEVICE[t].help;
   render();
 }
 
@@ -259,8 +260,8 @@ function makeCard(uid) {
     } catch (e) { fail(e); }
     main.disabled = live.disabled = save.disabled = false; render();
   };
-  main.onclick = () => licenses[uid]?.active ? write(false, false, "stopped.") : write(true, false, "approved (TEST).");
-  live.onclick = () => !licenses[uid] ? write(false, false, "rejected.") : licenses[uid].live ? write(true, false, "set back to TEST.") : write(true, true, "LIVE allowed: real orders.");
+  main.onclick = () => licenses[uid]?.active ? write(false, false, "stopped.") : write(true, false, "approved for a demo account.");
+  live.onclick = () => !licenses[uid] ? write(false, false, "rejected.") : licenses[uid].live ? write(true, false, "set back to demo only.") : write(true, true, "real money allowed.");
   save.onclick = () => write(!!licenses[uid]?.active, !!licenses[uid]?.live, "saved.");
   reset.onclick = async () => { const a = mailOf(uid); try { await U.sendPasswordResetEmail(auth, a); say("Link sent to " + a); } catch (e) { fail(e); } };
   return c;
@@ -282,11 +283,11 @@ function render() {
     c.email.textContent = mailOf(u);
     const [t, k] = !L ? ["Waiting for approval", "wait"] : !L.active ? ["Stopped", "stop"]
       : L.expires && L.expires.toMillis() <= Date.now() ? ["Expired", "stop"]
-      : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Wrong MT5 account", "wait"] : [L.live ? "Approved · LIVE" : "Approved · TEST only", L.live ? "wait" : "go"];
+      : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Wrong MT5 account", "wait"] : [L.live ? "Approved · real money" : "Approved · demo", L.live ? "wait" : "go"];
     c.status.textContent = t; c.status.className = "status s-" + k;
-    c.meta.textContent = (!L && requests[u] ? "asked for access " + when(requests[u].created) + " · " : "") + ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${(Date.now() - (B.last_seen?.toMillis() || 0) < 720000 ? " · running " : " · last mode ") + (B.dry_run ? "TEST" : "LIVE")}` : "") + (accepts[u] ? " · accepted the risk text " + when(accepts[u].accepted) : "");
+    c.meta.textContent = (!L && requests[u] ? "asked for access " + when(requests[u].created) + " · " : "") + ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${B.dry_run === false && Number(B.version.match(/^EA (\d+\.\d+)/)?.[1]) >= 1.4 ? " · REAL MONEY" : ""}` : "") + (accepts[u] ? " · accepted the risk text " + when(accepts[u].accepted) : "");
     c.main.textContent = L?.active ? "Stop" : "Approve"; c.main.className = L?.active ? "stop" : "go";
-    c.save.hidden = !L; c.live.hidden = !!L && !L.active; c.live.textContent = !L ? "Reject" : L.live ? "Back to TEST" : "Allow LIVE";
+    c.save.hidden = !L; c.live.hidden = !!L && !L.active; c.live.textContent = !L ? "Reject" : L.live ? "Back to demo only" : "Allow real money";
     if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (requests[u]?.mt5_login || B?.mt5_login || ""); c.exp.value = toInput(L?.expires); c.dev.value = deviceOf(u); }
     if ($("list").children[i] !== c.card) $("list").insertBefore(c.card, $("list").children[i] || null);
   });
@@ -323,7 +324,7 @@ function showFriend(user) {
   let L = null, accepted = false, asked = null, ready = 0;
   const draw = redraw = () => {
     const over = L?.expires && L.expires.toMillis() <= Date.now(), ok = !!L?.active && !over;
-    const [t, k] = !L ? [asked ? "Waiting for the owner" : "Not approved yet", "wait"] : over ? ["Expired", "stop"] : !L.active ? ["Stopped", "stop"] : [L.live ? "Approved · LIVE allowed" : "Approved · TEST only", "go"];
+    const [t, k] = !L ? [asked ? "Waiting for the owner" : "Not approved yet", "wait"] : over ? ["Expired", "stop"] : !L.active ? ["Stopped", "stop"] : [L.live ? "Approved · real money" : "Approved · demo", "go"];
     $("f-status").textContent = t; $("f-status").className = "status s-" + k;
     $("f-meta").textContent = !L ? (asked ? "Request sent for MT5 account " + asked.mt5_login + ". This page changes by itself when the owner approves you." : "") : !ok ? "Contact the owner to get access." : (L.mt5_login ? "Only for MT5 account " + L.mt5_login : "Any MT5 account") + (L.expires ? " · until " + when(L.expires) : "");
     const fresh = ready >= 2 && !L && !asked;
