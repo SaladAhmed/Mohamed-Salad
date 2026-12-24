@@ -35,6 +35,8 @@ select{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);back
 .check{display:flex;gap:10px;align-items:flex-start;font-size:1rem;color:var(--ink);margin:12px 0}.check input{width:20px;height:20px;margin:2px 0 0;flex:none}
 #friend ol{padding-left:1.3em;margin:0}#friend li{margin-bottom:10px}#friend a{color:var(--go)}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;margin:8px 0}
+.pw{position:relative;display:block;margin-top:4px}.pw input{margin-top:0;padding-right:72px}
+.pw button{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;border:0;font-size:.85rem;color:var(--go)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -47,7 +49,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
   <h2>Sign in</h2>
   <div class="fields">
     <label>Email<input id="le" type="email" autocomplete="username" required></label>
-    <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+    <label>Password<span class="pw"><input id="lp" type="password" autocomplete="current-password" required><button type="button" data-show="lp" aria-label="Show password" aria-pressed="false">Show</button></span></label>
     <button class="go">Sign in</button>
   </div>
   <div class="actions"><button type="button" id="forgot">Forgot password?</button></div>
@@ -56,7 +58,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
   <h2>New here? Create your login</h2>
   <div class="fields">
     <label>Email<input id="se" type="email" autocomplete="username" required></label>
-    <label>Choose a password (at least 8 characters)<input id="sp" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Choose a password (at least 8 characters)<span class="pw"><input id="sp" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-show="sp" aria-label="Show password" aria-pressed="false">Show</button></span></label>
     <button class="go">Create login</button>
   </div>
   <p class="meta" style="margin:12px 0 0">Do not use your MT5 password here. The owner approves you before you can use the bot.</p>
@@ -390,6 +392,11 @@ $("signup").onsubmit = async e => {
   catch (x) { x.code === "auth/email-already-in-use" ? say("This email already has a login. Sign in above, or press Forgot password.", true) : fail(x); }
   b.disabled = false;
 };
+const showPw = (b, on) => { $(b.dataset.show).type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; b.setAttribute("aria-pressed", on); };
+for (const b of document.querySelectorAll("[data-show]")) {
+  b.onclick = () => showPw(b, $(b.dataset.show).type === "password");
+  b.closest("form").addEventListener("submit", () => showPw(b, false));  // hidden again, and password managers can save it
+}
 $("home").onclick = () => location.href = "/";
 $("news").onclick = () => location.href = "/news/";
 $("forgot").onclick = async () => {
