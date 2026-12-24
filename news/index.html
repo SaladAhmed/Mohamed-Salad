@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>News | Salad Ahmed</title>
+<style>
+:root{color-scheme:dark;--bg:#060b1f;--card:#0f1a3d;--ink:#e8ecff;--mute:#9aa5cc;--line:#2b376a;--go:#4f8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:1.4rem;margin:0}
+nav{display:flex;gap:8px}
+nav a{padding:10px 16px;font-weight:600;border-radius:7px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+p{color:var(--mute);margin:0 0 16px;max-width:70ch}
+iframe{display:block;width:100%;height:75vh;min-height:480px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>News</h1><nav><a href="/login/">Ninja Bot</a><a href="/">Website</a></nav></header>
+<p>Ninja Bot opens no new trades from 30 minutes before until 30 minutes after high-importance news for the currencies it trades. Trades that are already open keep their SL and TP.</p>
+<!-- The calendar is code from another company. The sandbox keeps it away from the logins on this site: never add allow-same-origin. -->
+<iframe title="Economic calendar" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" srcdoc="&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;html,body{height:100%;margin:0;background:#0f1a3d;font:14px system-ui,sans-serif}#economicCalendarWidget{height:calc(100% - 32px)}.ecw-copyright{padding:6px 12px}.ecw-copyright a{color:#8fb4ff}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id=&quot;economicCalendarWidget&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;ecw-copyright&quot;&gt;&lt;a href=&quot;https://www.mql5.com/?utm_source=calendar.widget&amp;utm_medium=link&amp;utm_term=economic.calendar&amp;utm_content=visit.mql5.calendar&amp;utm_campaign=202.calendar.widget&quot; rel=&quot;noopener nofollow&quot; target=&quot;_blank&quot;&gt;MQL5 Algo Trading Community&lt;/a&gt;&lt;/div&gt;
+&lt;script async type=&quot;text/javascript&quot; data-type=&quot;calendar-widget&quot; src=&quot;https://www.tradays.com/c/js/widgets/calendar/widget.js?v=15&quot;&gt;
+  {&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;,&quot;mode&quot;:&quot;2&quot;,&quot;fw&quot;:&quot;html&quot;,&quot;theme&quot;:1}
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+</main>
+</body>
+</html>
