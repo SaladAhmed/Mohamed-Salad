@@ -40,7 +40,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
 </head>
 <body>
 <main>
-<header><h1 id="title">Ninja Bot</h1><div class="actions" style="margin:0"><button id="out" hidden>Sign out</button><button id="home">Website</button></div></header>
+<header><h1 id="title">Ninja Bot</h1><div class="actions" style="margin:0"><button id="out" hidden>Sign out</button><button id="news">News</button><button id="home">Website</button></div></header>
 <p id="msg" role="status"></p>
 
 <form id="login" class="card" hidden>
@@ -391,6 +391,7 @@ $("signup").onsubmit = async e => {
   b.disabled = false;
 };
 $("home").onclick = () => location.href = "/";
+$("news").onclick = () => location.href = "/news/";
 $("forgot").onclick = async () => {
   const a = $("le").value.trim(); if (!a) return say("Type your email first.", true);
   try { await U.sendPasswordResetEmail(auth, a); say("If that account exists, a link has been sent."); } catch (x) { fail(x); }
