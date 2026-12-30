@@ -37,6 +37,7 @@ select{width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);back
 pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;margin:8px 0}
 .pw{position:relative;display:block;margin-top:4px}.pw input{margin-top:0;padding-right:72px}
 .pw button{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;border:0;font-size:.85rem;color:var(--go)}
+.chg{border:1px solid var(--wait);border-radius:7px;padding:12px;margin-bottom:12px}.chg p{margin:0;font-weight:650;color:var(--wait)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -88,7 +89,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
     <p class="meta" id="file-now"></p>
     <div class="fields">
       <label>NinjaBot.ex5<input id="uf" type="file" accept=".ex5" required></label>
-      <label>Version<input id="uv" placeholder="1.2" maxlength="20" required></label>
+      <label>Version<input id="uv" placeholder="for example 2.1" maxlength="20" required></label>
       <button class="go">Upload</button>
     </div>
   </form>
@@ -108,7 +109,18 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
       <label>Your computer<select id="qp"><option value="mac">MacBook</option><option value="windows">Windows</option></select></label>
       <button class="go">Send request</button>
     </div>
+    <p style="margin:12px 0 0"><b>Use a free demo account.</b> In MetaTrader 5: File &gt; Open an Account &gt; MetaQuotes &gt; Open a demo account, deposit 10000. MetaTrader then shows your Login: that is the number to type here.</p>
     <p class="meta" style="margin:12px 0 0">Only the account number, never your MT5 password. The bot will work on this account only. The owner sees your email and this number.</p>
+  </form>
+  <form id="change" class="card" hidden>
+    <h2>Change MT5 account</h2>
+    <p id="ch-wait" style="margin:0 0 12px" hidden></p>
+    <div class="fields">
+      <label>New MT5 account number<input id="cm" inputmode="numeric" pattern="[0-9]{3,15}" title="Numbers only" autocomplete="off" required></label>
+      <button class="go" id="ch-go">Ask to change</button>
+      <button type="button" id="ch-no" hidden>Cancel request</button>
+    </div>
+    <p class="meta" style="margin:12px 0 0">Only the number, never the password. The owner must approve it first. Until then the bot opens trades on your old account only.</p>
   </form>
   <form id="accept" class="card" hidden>
     <h2>Before you download</h2>
@@ -125,18 +137,19 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
     <div class="tabs" role="group" aria-label="Your computer"><button type="button" id="os-mac" aria-selected="true">MacBook</button><button type="button" id="os-windows" aria-selected="false">Windows</button></div>
     <div class="card">
       <h2>2. Install</h2>
+      <p style="margin:0 0 12px"><b class="s-wait">Demo account only. Do not use FundedNext or another funded account:</b> many of them forbid bots and can close your account.</p>
       <ol id="steps-mac">
         <li>Install MetaTrader 5 from <a href="https://download.terminal.free/cdn/web/metaquotes.ltd/mt5/MetaTrader5.pkg.zip">this link</a>. Do not use the App Store version, it cannot run bots.</li>
-        <li>Open MetaTrader 5, then File &gt; Login to Trade Account. Enter your MT5 account there, never on this website.</li>
+        <li>Open MetaTrader 5. No demo account yet? File &gt; Open an Account &gt; MetaQuotes &gt; Open a demo account, tick "Use hedge in trading", deposit 10000, and write down the Login and password it shows. If you already have one, use File &gt; Login to Trade Account. Your MT5 password goes only in MetaTrader, never on this website.</li>
         <li>Open Terminal (Cmd + Space, type Terminal). Copy this line, paste it and press Enter. It only opens a folder called Experts.
           <pre id="cmd">find "$HOME/Library/Application Support" -type d -path "*MetaTrader 5/MQL5/Experts" -exec open {} \; 2&gt;/dev/null</pre><button type="button" id="copy">Copy line</button></li>
-        <li>Drag NinjaBot.ex5 from Downloads into that Experts window. If you had an older version, choose Replace, then quit MetaTrader and open it again.</li>
+        <li>Drag NinjaBot.ex5 from Downloads into that Experts window. If the file ends in .zip, double-click it first and use the NinjaBot.ex5 that comes out. If you had an older version, choose Replace, then quit MetaTrader and open it again.</li>
       </ol>
       <ol id="steps-windows" hidden>
         <li>Install MetaTrader 5 from your broker or from <a href="https://www.metatrader5.com/en/download">metatrader5.com</a>.</li>
-        <li>Open MetaTrader 5, then File &gt; Login to Trade Account. Enter your MT5 account there, never on this website.</li>
+        <li>Open MetaTrader 5. No demo account yet? File &gt; Open an Account &gt; MetaQuotes &gt; Open a demo account, tick "Use hedge in trading", deposit 10000, and write down the Login and password it shows. If you already have one, use File &gt; Login to Trade Account. Your MT5 password goes only in MetaTrader, never on this website.</li>
         <li>File &gt; Open Data Folder. Open MQL5, then Experts.</li>
-        <li>Copy NinjaBot.ex5 from Downloads into that folder. If you had an older version, choose Replace, then close MetaTrader and open it again.</li>
+        <li>Copy NinjaBot.ex5 from Downloads into that folder. If the file ends in .zip, right-click it &gt; Extract All first. If you had an older version, choose Replace, then close MetaTrader and open it again.</li>
       </ol>
     </div>
     <div class="card">
@@ -149,10 +162,13 @@ https://firestore.googleapis.com</pre>
     <div class="card">
       <h2>4. Start</h2>
       <ol>
+        <li>Open a gold chart: File &gt; New Chart, then XAUUSD. Some brokers call it GOLD. The bot is made for gold only.</li>
         <li>In the Navigator, right-click Expert Advisors &gt; Refresh, then double-click NinjaBot.</li>
-        <li>In the Inputs tab, type <b id="f-login"></b> as the email and the password you use on this page. Set "I agree" to true. In Pairs, type what you want to trade, for example GOLD or EURUSD. Start with a demo account.</li>
-        <li>Press OK, then Algo Trading at the top so it turns green. The panel should say Running. "Weak, no trades" is normal: the bot refuses pairs it cannot predict well enough.</li>
-        <li>Happy with the demo and want real money? Send the owner your real MT5 account number. When the owner allows it, log in to that account and set REAL MONEY to true. You can lose that money.</li>
+        <li>In the <b>Common</b> tab, tick <b>Allow Algo Trading</b>.</li>
+        <li>In the <b>Inputs</b> tab, type <b id="f-login"></b> as the email and the password you use on this page. Set "I agree" to true. Leave Pairs as XAUUSD, or type the name your broker uses for gold.</li>
+        <li>Press OK, then Algo Trading at the top so it turns green. After a minute or two the panel should say <b>Running</b>.</li>
+        <li>No trade for hours or days is normal. The bot waits until gold breaks out of its range.</li>
+        <li>Real money comes only after months of demo, and only if the owner agrees. Ask to change your MT5 account at the top of this page. When the owner allows it, log in to that account and set REAL MONEY to true. You can lose that money.</li>
       </ol>
       <p class="meta" style="margin-bottom:0">Use one chart only. The computer must stay on and awake with MetaTrader open. The owner sees your email, MT5 number, server and whether it is a demo or a real account. The owner does not see your balance, your trades or your MT5 password.</p>
     </div>
@@ -199,7 +215,7 @@ const ERR = {
 };
 const fail = e => { console.error(e); say(ERR[e.code] || e.message, true); };
 
-let licenses = {}, beats = {}, accepts = {}, requests = {}, stops = [];
+let licenses = {}, beats = {}, accepts = {}, requests = {}, changes = {}, stops = [];
 const known = () => [...new Set([...Object.keys(licenses), ...Object.keys(beats), ...Object.keys(requests)])];
 const mailOf = u => (licenses[u] || requests[u] || beats[u]).email;
 const when = ts => ts.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -248,10 +264,12 @@ function makeCard(uid) {
   for (const k in DEVICE) { const o = el("option", "", DEVICE[k].name); o.value = k; dev.append(o); }
   const both = el("option", "", "Both"); both.value = "both"; dev.append(both);
   l3.append(dev);
+  const chg = el("div", "chg"), chText = el("p"), chYes = el("button", "go", "Approve change"), chNo = el("button", "", "Reject change"), chActs = el("div", "actions");
+  chActs.append(chYes, chNo); chg.append(chText, chActs); chg.hidden = true;
   const f = el("div", "fields"); f.append(l1, l2, l3);
   const acts = el("div", "actions"), main = el("button"), live = el("button"), save = el("button", "", "Save"), reset = el("button", "", "Send password link");
-  acts.append(main, live, save, reset); card.append(top, meta, f, acts);
-  const c = { card, email, status, meta, mt5, exp, dev, main, live, save, dirty: false };
+  acts.append(main, live, save, reset); card.append(top, meta, chg, f, acts);
+  const c = { card, email, status, meta, mt5, exp, dev, main, live, save, chg, chText, want: 0, dirty: false };
   mt5.oninput = exp.oninput = dev.onchange = () => c.dirty = true;
   const write = async (active, isLive, done) => {
     main.disabled = live.disabled = save.disabled = true;
@@ -259,9 +277,23 @@ function makeCard(uid) {
       const addr = mailOf(uid);
       await F.setDoc(F.doc(db, "licenses", uid), { email: addr, active, live: isLive, platform: dev.value, mt5_login: mt5Num(mt5.value), expires: dayEnd(exp.value), updated: F.serverTimestamp() });
       c.dirty = false; say(addr + ": " + done);
+      if (changes[uid]?.mt5_login === mt5Num(mt5.value)) await F.deleteDoc(F.doc(db, "changes", uid));
     } catch (e) { fail(e); }
     main.disabled = live.disabled = save.disabled = false; render();
   };
+  // A new account always starts as demo only, even if the old one was allowed real money
+  const answer = async yes => {
+    const want = c.want, addr = mailOf(uid); chYes.disabled = chNo.disabled = true;
+    try {
+      const b = F.writeBatch(db);
+      if (yes) b.update(F.doc(db, "licenses", uid), { mt5_login: want, live: false, updated: F.serverTimestamp() });
+      b.delete(F.doc(db, "changes", uid)); await b.commit();
+      if (yes) c.dirty = false;
+      say(addr + (yes ? ": MT5 account is now " + want + ", demo only." : ": change rejected, the old account stays."));
+    } catch (e) { fail(e); }
+    chYes.disabled = chNo.disabled = false; render();
+  };
+  chYes.onclick = () => answer(true); chNo.onclick = () => answer(false);
   main.onclick = () => licenses[uid]?.active ? write(false, false, "stopped.") : write(true, false, "approved for a demo account.");
   live.onclick = () => !licenses[uid] ? write(false, false, "rejected.") : licenses[uid].live ? write(true, false, "set back to demo only.") : write(true, true, "real money allowed.");
   save.onclick = () => write(!!licenses[uid]?.active, !!licenses[uid]?.live, "saved.");
@@ -269,10 +301,11 @@ function makeCard(uid) {
   return c;
 }
 function render() {
-  const rank = u => !licenses[u] ? 0 : licenses[u].active ? 1 : 2;
+  const asks = u => !!licenses[u] && !!changes[u] && changes[u].mt5_login !== licenses[u].mt5_login;
+  const rank = u => !licenses[u] || asks(u) ? 0 : licenses[u].active ? 1 : 2;
   const all = known();
   for (const k in DEVICE) {
-    const mine = all.filter(u => onDevice(u, k)), wait = mine.filter(u => !licenses[u]).length;
+    const mine = all.filter(u => onDevice(u, k)), wait = mine.filter(u => !licenses[u] || asks(u)).length;
     $("tab-" + k).querySelector("small").textContent = mine.length + (mine.length === 1 ? " user" : " users") + (wait ? " · " + wait + " waiting" : "");
   }
   const ids = all.filter(u => onDevice(u, tab))
@@ -288,6 +321,8 @@ function render() {
       : L.mt5_login && B && B.mt5_login !== L.mt5_login ? ["Wrong MT5 account", "wait"] : [L.live ? "Approved · real money" : "Approved · demo", L.live ? "wait" : "go"];
     c.status.textContent = t; c.status.className = "status s-" + k;
     c.meta.textContent = (!L && requests[u] ? "asked for access " + when(requests[u].created) + " · " : "") + ago(B?.last_seen) + (B ? ` · MT5 ${B.mt5_login} · ${B.server} · v${B.version}${B.dry_run === false && Number(B.version.match(/^EA (\d+\.\d+)/)?.[1]) >= 1.4 ? " · REAL MONEY" : ""}` : "") + (accepts[u] ? " · accepted the risk text " + when(accepts[u].accepted) : "");
+    c.chg.hidden = !asks(u); c.want = changes[u]?.mt5_login || 0;
+    c.chText.textContent = asks(u) ? `Wants to change MT5 account: ${L.mt5_login || "any"} → ${c.want}` + (L.live ? ". Real money will be switched off." : "") : "";
     c.main.textContent = L?.active ? "Stop" : "Approve"; c.main.className = L?.active ? "stop" : "go";
     c.save.hidden = !L; c.live.hidden = !!L && !L.active; c.live.textContent = !L ? "Reject" : L.live ? "Back to demo only" : "Allow real money";
     if (!c.dirty) { c.mt5.value = L ? (L.mt5_login || "") : (requests[u]?.mt5_login || B?.mt5_login || ""); c.exp.value = toInput(L?.expires); c.dev.value = deviceOf(u); }
@@ -297,7 +332,7 @@ function render() {
 
 let keep = false;  // fariinta diidmada ha tirtirin marka si toos ah looga saaro
 U.onAuthStateChanged(auth, user => {
-  stops.forEach(s => s()); stops = []; licenses = {}; beats = {}; accepts = {}; requests = {}; $("app").hidden = $("friend").hidden = true; $("title").textContent = "Ninja Bot";
+  stops.forEach(s => s()); stops = []; licenses = {}; beats = {}; accepts = {}; requests = {}; changes = {}; $("app").hidden = $("friend").hidden = true; $("title").textContent = "Ninja Bot";
   $("login").hidden = $("signup").hidden = !!user; $("out").hidden = !user;
   if (!user) { if (!keep) say(""); keep = false; return; }
   let friend = false;
@@ -313,6 +348,7 @@ U.onAuthStateChanged(auth, user => {
   // These are extras: a problem here must not close the admin page
   stops.push(F.onSnapshot(F.collection(db, "accepts"), s => { accepts = Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })])); render(); }, e => console.error(e)));
   stops.push(F.onSnapshot(F.collection(db, "requests"), s => { requests = Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })])); render(); }, e => console.error(e)));
+  stops.push(F.onSnapshot(F.collection(db, "changes"), s => { changes = Object.fromEntries(s.docs.map(d => [d.id, d.data({ serverTimestamps: "estimate" })])); render(); }, e => console.error(e)));
   stops.push(F.onSnapshot(F.doc(db, "files", "bot"), s => $("file-now").textContent = s.exists() ? "Now: " + fileText(s.data({ serverTimestamps: "estimate" })) : "No file uploaded yet. Users cannot download.", e => { $("file-now").textContent = "Files are not switched on in Firebase yet."; console.error(e); }));
 });
 
@@ -323,7 +359,7 @@ const fileText = f => `version ${f.version} · ${Math.round(f.size / 1024)} KB �
 let me = null, redraw = () => {};
 function showFriend(user) {
   me = user; $("friend").hidden = false; $("f-email").textContent = $("f-login").textContent = user.email;
-  let L = null, accepted = false, asked = null, ready = 0;
+  let L = null, accepted = false, asked = null, change = null, ready = 0;
   const draw = redraw = () => {
     const over = L?.expires && L.expires.toMillis() <= Date.now(), ok = !!L?.active && !over;
     const [t, k] = !L ? [asked ? "Waiting for the owner" : "Not approved yet", "wait"] : over ? ["Expired", "stop"] : !L.active ? ["Stopped", "stop"] : [L.live ? "Approved · real money" : "Approved · demo", "go"];
@@ -331,10 +367,15 @@ function showFriend(user) {
     $("f-meta").textContent = !L ? (asked ? "Request sent for MT5 account " + asked.mt5_login + ". This page changes by itself when the owner approves you." : "") : !ok ? "Contact the owner to get access." : (L.mt5_login ? "Only for MT5 account " + L.mt5_login : "Any MT5 account") + (L.expires ? " · until " + when(L.expires) : "");
     const fresh = ready >= 2 && !L && !asked;
     $("verify").hidden = !fresh || user.emailVerified; $("ask").hidden = !fresh || !user.emailVerified;
+    const waits = !!change && change.mt5_login !== L?.mt5_login;
+    $("change").hidden = !ok || !L.mt5_login; $("ch-wait").hidden = $("ch-no").hidden = !waits;
+    $("ch-go").textContent = waits ? "Send a new number" : "Ask to change";
+    $("ch-wait").textContent = waits ? `Waiting for the owner: ${L?.mt5_login} → ${change.mt5_login}. This page changes by itself.` : "";
     $("accept").hidden = !ok || accepted; $("get").hidden = !ok || !accepted;
   };
   stops.push(F.onSnapshot(F.doc(db, "licenses", user.uid), s => { L = s.exists() ? s.data({ serverTimestamps: "estimate" }) : null; ready++; draw(); }, fail));
   stops.push(F.onSnapshot(F.doc(db, "requests", user.uid), s => { asked = s.exists() && !s.metadata.hasPendingWrites ? s.data() : null; ready++; draw(); }, fail));
+  stops.push(F.onSnapshot(F.doc(db, "changes", user.uid), s => { change = s.exists() && !s.metadata.hasPendingWrites ? s.data() : null; draw(); }, e => console.error(e)));
   stops.push(F.onSnapshot(F.doc(db, "accepts", user.uid), s => { accepted = s.exists() && !s.metadata.hasPendingWrites; draw(); }, fail));
 }
 $("v-go").onclick = async () => {
@@ -346,6 +387,12 @@ $("ask").onsubmit = async e => {
   try { await me.getIdToken(true); await F.setDoc(F.doc(db, "requests", me.uid), { email: me.email, mt5_login: mt5Num($("qm").value), platform: $("qp").value, created: F.serverTimestamp() }); say(""); } catch (x) { fail(x); }
   b.disabled = false;
 };
+$("change").onsubmit = async e => {
+  e.preventDefault(); $("ch-go").disabled = true;
+  try { await F.setDoc(F.doc(db, "changes", me.uid), { email: me.email, mt5_login: mt5Num($("cm").value), created: F.serverTimestamp() }); $("change").reset(); say("Request sent to the owner."); } catch (x) { fail(x); }
+  $("ch-go").disabled = false;
+};
+$("ch-no").onclick = async () => { try { await F.deleteDoc(F.doc(db, "changes", me.uid)); say("Request cancelled."); } catch (x) { fail(x); } };
 if (/Win/.test(navigator.userAgent)) $("qp").value = "windows";
 $("accept").onsubmit = async e => {
   e.preventDefault(); const b = e.submitter; b.disabled = true;
