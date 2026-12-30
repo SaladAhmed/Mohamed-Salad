@@ -38,7 +38,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
 .pw{position:relative;display:block;margin-top:4px}.pw input{margin-top:0;padding-right:72px}
 .pw button{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;border:0;font-size:.85rem;color:var(--go)}
 input,select{font-size:16px}
-summary{cursor:pointer;padding:14px 16px;font-weight:650;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:6px 0}
 .chg{border:1px solid var(--wait);border-radius:7px;padding:12px;margin-bottom:12px}.chg p{margin:0;font-weight:650;color:var(--wait)}
 [hidden]{display:none!important}
 </style>
@@ -130,7 +130,7 @@ summary{cursor:pointer;padding:14px 16px;font-weight:650;background:var(--card);
     <label class="check"><input type="checkbox" id="agree" required><span>I have read this and I agree. / Waan akhriyay, waana oggolahay.</span></label>
     <button class="go">Continue</button>
   </form>
-  <div id="get" hidden><details id="how"><summary>How to install the bot</summary><p class="meta">Only for the computer that runs MetaTrader. Already running? You do not need this.</p>
+  <div id="get" hidden>
     <div class="card">
       <h2>1. Download the bot</h2>
       <div class="actions" style="margin:0"><button type="button" class="go" id="dl">Download NinjaBot.ex5</button></div>
@@ -139,12 +139,13 @@ summary{cursor:pointer;padding:14px 16px;font-weight:650;background:var(--card);
     <div class="tabs" role="group" aria-label="Your computer"><button type="button" id="os-mac" aria-selected="true">MacBook</button><button type="button" id="os-windows" aria-selected="false">Windows</button></div>
     <div class="card">
       <h2>2. Install</h2>
+      <p style="margin:0 0 12px">Open this page on the computer that runs MetaTrader, not on your phone.</p>
       <p style="margin:0 0 12px"><b class="s-wait">Demo account only. Do not use FundedNext or another funded account:</b> many of them forbid bots and can close your account.</p>
       <ol id="steps-mac">
         <li>Install MetaTrader 5 from <a href="https://download.terminal.free/cdn/web/metaquotes.ltd/mt5/MetaTrader5.pkg.zip">this link</a>. Do not use the App Store version, it cannot run bots.</li>
         <li>Open MetaTrader 5. No demo account yet? File &gt; Open an Account &gt; MetaQuotes &gt; Open a demo account, tick "Use hedge in trading", deposit 10000, and write down the Login and password it shows. If you already have one, use File &gt; Login to Trade Account. Your MT5 password goes only in MetaTrader, never on this website.</li>
         <li>Open Terminal (Cmd + Space, type Terminal). Copy this line, paste it and press Enter. It only opens a folder called Experts.
-          <pre id="cmd">find "$HOME/Library/Application Support" -type d -path "*MetaTrader 5/MQL5/Experts" -exec open {} \; 2&gt;/dev/null</pre><button type="button" id="copy">Copy line</button></li>
+          <div class="actions" style="margin:8px 0"><button type="button" class="go" data-copy="cmd">Copy line</button></div><details><summary>Show the text</summary><pre id="cmd">find "$HOME/Library/Application Support" -type d -path "*MetaTrader 5/MQL5/Experts" -exec open {} \; 2&gt;/dev/null</pre></details></li>
         <li>Drag NinjaBot.ex5 from Downloads into that Experts window. If the file ends in .zip, double-click it first and use the NinjaBot.ex5 that comes out. If you had an older version, choose Replace, then quit MetaTrader and open it again.</li>
       </ol>
       <ol id="steps-windows" hidden>
@@ -156,10 +157,11 @@ summary{cursor:pointer;padding:14px 16px;font-weight:650;background:var(--card);
     </div>
     <div class="card">
       <h2>3. Allow the connection</h2>
-      <p style="margin:0">In MetaTrader: Tools &gt; Options &gt; Experts. Tick "Allow algorithmic trading" and "Allow WebRequest for listed URL", then add these three, one per line:</p>
-      <pre>https://identitytoolkit.googleapis.com
-https://securetoken.googleapis.com
-https://firestore.googleapis.com</pre>
+      <p style="margin:0">In MetaTrader: Tools &gt; Options &gt; Experts. Tick "Allow algorithmic trading" and "Allow WebRequest for listed URL", then add these three addresses, one per line. Press a button, paste it in MetaTrader, then take the next one.</p>
+      <div class="actions" style="margin:12px 0 8px"><button type="button" class="go" data-copy="u1">Copy address 1</button><button type="button" class="go" data-copy="u2">Copy address 2</button><button type="button" class="go" data-copy="u3">Copy address 3</button></div>
+      <details><summary>Show the text</summary><pre><span id="u1">https://identitytoolkit.googleapis.com</span>
+<span id="u2">https://securetoken.googleapis.com</span>
+<span id="u3">https://firestore.googleapis.com</span></pre></details>
     </div>
     <div class="card">
       <h2>4. Start</h2>
@@ -174,7 +176,7 @@ https://firestore.googleapis.com</pre>
       </ol>
       <p class="meta" style="margin-bottom:0">Use one chart only. The computer must stay on and awake with MetaTrader open. The owner sees your email, MT5 number, server and whether it is a demo or a real account. The owner does not see your balance, your trades or your MT5 password.</p>
     </div>
-  </details></div>
+  </div>
 </section>
 </main>
 
@@ -398,7 +400,7 @@ $("ch-no").onclick = async () => { try { await F.deleteDoc(F.doc(db, "changes", 
 if (/Win/.test(navigator.userAgent)) $("qp").value = "windows";
 $("accept").onsubmit = async e => {
   e.preventDefault(); const b = e.submitter; b.disabled = true;
-  try { await F.setDoc(F.doc(db, "accepts", me.uid), { email: me.email, text: RISK, accepted: F.serverTimestamp() }); $("how").open = true; say(""); } catch (x) { fail(x); }
+  try { await F.setDoc(F.doc(db, "accepts", me.uid), { email: me.email, text: RISK, accepted: F.serverTimestamp() }); say(""); } catch (x) { fail(x); }
   b.disabled = false;
 };
 $("dl").onclick = async () => {
@@ -416,7 +418,14 @@ $("dl").onclick = async () => {
 };
 for (const k of ["mac", "windows"]) $("os-" + k).onclick = () => { for (const j of ["mac", "windows"]) { $("os-" + j).setAttribute("aria-selected", j === k); $("steps-" + j).hidden = j !== k; } };
 if (/Win/.test(navigator.userAgent)) $("os-windows").click();
-$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("cmd").textContent); $("copy").textContent = "Copied"; } catch { say("Select the line and copy it by hand.", true); } };
+for (const b of document.querySelectorAll("[data-copy]")) {
+  const name = b.textContent;
+  b.onclick = async () => {
+    const src = $(b.dataset.copy);
+    try { await navigator.clipboard.writeText(src.textContent); b.textContent = "Copied"; setTimeout(() => b.textContent = name, 2500); }
+    catch { src.closest("details").open = true; say("Could not copy. Select the text and copy it by hand.", true); }
+  };
+}
 $("upload").onsubmit = async e => {
   e.preventDefault(); const b = e.submitter; b.disabled = true;
   try {
