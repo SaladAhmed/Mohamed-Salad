@@ -38,6 +38,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:
 .pw{position:relative;display:block;margin-top:4px}.pw input{margin-top:0;padding-right:72px}
 .pw button{position:absolute;right:4px;top:4px;bottom:4px;padding:0 12px;border:0;font-size:.85rem;color:var(--go)}
 input,select{font-size:16px}
+summary{cursor:pointer;padding:14px 16px;font-weight:650;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 .chg{border:1px solid var(--wait);border-radius:7px;padding:12px;margin-bottom:12px}.chg p{margin:0;font-weight:650;color:var(--wait)}
 [hidden]{display:none!important}
 </style>
@@ -129,7 +130,7 @@ input,select{font-size:16px}
     <label class="check"><input type="checkbox" id="agree" required><span>I have read this and I agree. / Waan akhriyay, waana oggolahay.</span></label>
     <button class="go">Continue</button>
   </form>
-  <div id="get" hidden>
+  <div id="get" hidden><details id="how"><summary>How to install the bot</summary><p class="meta">Only for the computer that runs MetaTrader. Already running? You do not need this.</p>
     <div class="card">
       <h2>1. Download the bot</h2>
       <div class="actions" style="margin:0"><button type="button" class="go" id="dl">Download NinjaBot.ex5</button></div>
@@ -173,7 +174,7 @@ https://firestore.googleapis.com</pre>
       </ol>
       <p class="meta" style="margin-bottom:0">Use one chart only. The computer must stay on and awake with MetaTrader open. The owner sees your email, MT5 number, server and whether it is a demo or a real account. The owner does not see your balance, your trades or your MT5 password.</p>
     </div>
-  </div>
+  </details></div>
 </section>
 </main>
 
@@ -397,7 +398,7 @@ $("ch-no").onclick = async () => { try { await F.deleteDoc(F.doc(db, "changes", 
 if (/Win/.test(navigator.userAgent)) $("qp").value = "windows";
 $("accept").onsubmit = async e => {
   e.preventDefault(); const b = e.submitter; b.disabled = true;
-  try { await F.setDoc(F.doc(db, "accepts", me.uid), { email: me.email, text: RISK, accepted: F.serverTimestamp() }); say(""); } catch (x) { fail(x); }
+  try { await F.setDoc(F.doc(db, "accepts", me.uid), { email: me.email, text: RISK, accepted: F.serverTimestamp() }); $("how").open = true; say(""); } catch (x) { fail(x); }
   b.disabled = false;
 };
 $("dl").onclick = async () => {
