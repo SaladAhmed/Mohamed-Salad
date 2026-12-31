@@ -99,7 +99,7 @@ summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:6px 0}
 </section>
 
 <section id="friend" hidden>
-  <div class="card"><div class="top"><div class="email" id="f-email"></div><div class="status" id="f-status"></div></div><p class="meta" id="f-meta" style="margin-bottom:0"></p></div>
+  <div class="card"><div class="top"><div class="email" id="f-email"></div><div class="status" id="f-status"></div></div><p class="meta" id="f-meta" style="margin-bottom:0"></p><p id="f-bot" style="margin:10px 0 0;font-weight:650" hidden></p><p class="meta" id="f-hint" style="margin-bottom:0" hidden>To trade, the panel in MetaTrader must also say Running.</p></div>
   <div id="verify" class="card" hidden>
     <h2>Confirm your email</h2>
     <p style="margin:0">We sent a link to your email. Open it, then come back here and press Continue. Look in spam if you do not see it.</p>
@@ -364,12 +364,17 @@ const fileText = f => `version ${f.version} · ${Math.round(f.size / 1024)} KB �
 let me = null, redraw = () => {};
 function showFriend(user) {
   me = user; $("friend").hidden = false; $("f-email").textContent = $("f-login").textContent = user.email;
-  let L = null, accepted = false, asked = null, change = null, ready = 0;
+  let L = null, accepted = false, asked = null, change = null, beat, ready = 0;
   const draw = redraw = () => {
     const over = L?.expires && L.expires.toMillis() <= Date.now(), ok = !!L?.active && !over;
     const [t, k] = !L ? [asked ? "Waiting for the owner" : "Not approved yet", "wait"] : over ? ["Expired", "stop"] : !L.active ? ["Stopped", "stop"] : [L.live ? "Approved · real money" : "Approved · demo", "go"];
     $("f-status").textContent = t; $("f-status").className = "status s-" + k;
     $("f-meta").textContent = !L ? (asked ? "Request sent for MT5 account " + asked.mt5_login + ". This page changes by itself when the owner approves you." : "") : !ok ? "Contact the owner to get access." : (L.mt5_login ? "Only for MT5 account " + L.mt5_login : "Any MT5 account") + (L.expires ? " · until " + when(L.expires) : "");
+    // beat: undefined = not allowed to read it or still loading, null = the bot has never run
+    const now = beat && Date.now() - beat.last_seen.toMillis() < 12 * 60000, other = beat && L?.mt5_login && beat.mt5_login !== L.mt5_login;
+    $("f-bot").hidden = !ok || beat === undefined; $("f-hint").hidden = $("f-bot").hidden || !now || !!other;
+    $("f-bot").className = now && !other ? "s-go" : "s-wait";
+    $("f-bot").textContent = !beat ? "Bot: not connected yet" : other ? "Bot: running on MT5 account " + beat.mt5_login + ", which is not approved" : now ? "Bot: connected now" : "Bot: not connected, last seen " + ago(beat.last_seen);
     const fresh = ready >= 2 && !L && !asked;
     $("verify").hidden = !fresh || user.emailVerified; $("ask").hidden = !fresh || !user.emailVerified;
     const waits = !!change && change.mt5_login !== L?.mt5_login;
@@ -380,6 +385,7 @@ function showFriend(user) {
   };
   stops.push(F.onSnapshot(F.doc(db, "licenses", user.uid), s => { L = s.exists() ? s.data({ serverTimestamps: "estimate" }) : null; ready++; draw(); }, fail));
   stops.push(F.onSnapshot(F.doc(db, "requests", user.uid), s => { asked = s.exists() && !s.metadata.hasPendingWrites ? s.data() : null; ready++; draw(); }, fail));
+  stops.push(F.onSnapshot(F.doc(db, "heartbeats", user.uid), s => { beat = s.exists() ? s.data({ serverTimestamps: "estimate" }) : null; draw(); }, e => console.error(e)));
   stops.push(F.onSnapshot(F.doc(db, "changes", user.uid), s => { change = s.exists() && !s.metadata.hasPendingWrites ? s.data() : null; draw(); }, e => console.error(e)));
   stops.push(F.onSnapshot(F.doc(db, "accepts", user.uid), s => { accepted = s.exists() && !s.metadata.hasPendingWrites; draw(); }, fail));
 }
@@ -442,7 +448,7 @@ for (const k in DEVICE) {
   $("tab-" + k).onkeydown = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { pickTab(k === "mac" ? "windows" : "mac"); $("tab-" + tab).focus(); } };
 }
 pickTab(tab);
-setInterval(() => { if (!$("app").hidden) render(); }, 60000);
+setInterval(() => { if (!$("app").hidden) render(); if (!$("friend").hidden) redraw(); }, 60000);
 
 $("login").onsubmit = async e => { e.preventDefault(); try { await U.signInWithEmailAndPassword(auth, $("le").value.trim(), $("lp").value); $("lp").value = ""; } catch (x) { fail(x); } };
 $("signup").onsubmit = async e => {
